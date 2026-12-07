@@ -8,10 +8,6 @@ export function App() {
       <section className="attention-section"><p className="adhd-eyebrow">ADHD assessment</p><h2>Understand your attention patterns</h2><p className="attention-description">Complete a short assessment to get a clear, personalized report on your focus, habits, and daily behavior.</p><div className="clarity-card"><div className="attention-art"><img className="attention-full-image" src="/attention-section.png" alt="Attention patterns preview" /></div><div className="clarity-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3></div></div></section>
       <section className="insight-cards" aria-label="Mindflow benefits">
         <article className="insight-card">
-          <img className="insight-card-art" src="/attention-section.png" alt="Personalized insights preview" />
-          <div className="insight-card-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3><p>Understand your patterns with clear, supportive feedback you can use every day.</p></div>
-        </article>
-        <article className="insight-card">
           <img className="insight-card-art" src="/card-journey.svg" alt="Your journey to a better you preview" />
           <div className="insight-card-copy"><p className="adhd-eyebrow">Your journey</p><h3>Your journey to a better you</h3><p>Build small habits, track your progress, and keep moving forward at your own pace.</p></div>
         </article>
