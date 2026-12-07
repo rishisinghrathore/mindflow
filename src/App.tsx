@@ -7,10 +7,46 @@ export function App() {
       <section className="adhd-steps"><div className="adhd-step-row"><article className="adhd-step"><b>1</b><h2>Prepare yourself</h2><p>Find a quiet place where you can focus without distractions.</p></article><article className="adhd-step"><b>2</b><h2>Complete the test</h2><p>Answer 100 questions about how you focus and act day to day.</p></article></div><article className="adhd-step adhd-step-wide"><b>3</b><h2>Receive your insights</h2><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article></section>
       <section className="attention-section"><p className="adhd-eyebrow">ADHD assessment</p><h2>Understand your attention patterns</h2><p className="attention-description">Complete a short assessment to get a clear, personalized report on your focus, habits, and daily behavior.</p><div className="clarity-card"><div className="attention-art"><img className="attention-full-image" src="/attention-section.png" alt="Attention patterns preview" /></div><div className="clarity-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3></div></div></section>
       <section className="clarity-cards"><img src="/clarity-journal-card.png" alt="Your journey to a better you" /><img src="/clarity-progress-card.png" alt="Personalized progress insights" /></section>
-      <section className="feature-cards"><article><img src="/receive-insights.svg" alt="" /><h3>Receive your insights</h3><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article><article><img src="/take-action.svg" alt="" /><h3>Take action</h3><p>Turn your insights into practical steps that support your everyday life.</p></article><article><img src="/access-anytime.svg" alt="" /><h3>Access anytime</h3><p>Return to your results whenever you want and keep moving forward.</p></article></section>
+      <section className="feature-sections" aria-label="Mindflow features">
+        <article className="feature-section">
+          <div className="feature-section-copy">
+            <p className="adhd-eyebrow">Features</p>
+            <h2>Content designed for real life</h2>
+            <p>Discover audio, articles, and guided breathing tools that work together to help you sleep better, focus longer, and feel more in control.</p>
+          </div>
+          <img className="feature-section-art" src="/feature-content.svg" alt="Journal entries feature preview" />
+        </article>
+        <article className="feature-section">
+          <div className="feature-section-copy">
+            <p className="adhd-eyebrow">Audio</p>
+            <h2>Sleep sounds, focus music, and guided sessions</h2>
+            <p>From brown noise to thunderstorms, campfire ambience to binaural beats; find the perfect soundscape for sleep, focus, or relaxation. Curated by sleep researchers.</p>
+            <a className="feature-section-cta" href="#audio">Try for free</a>
+          </div>
+          <img className="feature-section-art" src="/feature-audio.svg" alt="Audio article feature preview" />
+        </article>
+        <article className="feature-section">
+          <div className="feature-section-copy">
+            <p className="adhd-eyebrow">Library</p>
+            <h2>Read or listen to expert articles</h2>
+            <p>Every article comes with a full audio version — like a podcast. Learn about stress physiology, sleep science, mental health, and more while commuting, walking, or relaxing.</p>
+            <a className="feature-section-cta" href="#library">Try for free</a>
+          </div>
+          <img className="feature-section-art" src="/feature-library.svg" alt="Expert article feature preview" />
+        </article>
+        <article className="feature-section">
+          <div className="feature-section-copy">
+            <p className="adhd-eyebrow">Breathing</p>
+            <h2>Guided breathing for calm, focus, and sleep</h2>
+            <p>4-7-8 Breathing, Box Breathing, and more. Visual-guided techniques used by therapists and military professionals to manage anxiety, sharpen focus, and fall asleep faster.</p>
+            <a className="feature-section-cta" href="#breathing">Try for free</a>
+          </div>
+          <img className="feature-section-art" src="/feature-breathing.svg" alt="Guided breathing feature preview" />
+        </article>
+      </section>
       <section className="adhd-faq"><p className="adhd-eyebrow">FAQ</p><h2>Everything you need to know</h2>{faqs.map((question) => <button className="faq-row" key={question}><span>{question}</span><b>+</b></button>)}</section>
       <section className="reviews"><p className="adhd-eyebrow">Reviews</p><h2>What people are saying</h2><article className="review-card"><p>“The assessment helped me understand my attention patterns in a way that finally felt clear and useful.”</p><div><span className="avatar" /><strong>Alex</strong><small>ADHD assessment</small></div></article><article className="review-card"><p>“A thoughtful, easy-to-follow experience with insights I could actually use day to day.”</p><div><span className="avatar" /><strong>Sam</strong><small>Mindflow member</small></div></article><article className="review-card"><p>“It gave me a simple way to reflect on my strengths and the habits I want to build.”</p><div><span className="avatar" /><strong>Jordan</strong><small>ADHD assessment</small></div></article></section>
-      <footer className="adhd-footer"><div className="footer-brand"><img src="/concentric-logo.svg" alt="Mindflow" /><strong>Mindflow</strong></div><p>Understand yourself, one step at a time.</p><div className="footer-links"><a href="#top">Home</a><a href="#faq">FAQ</a><a href="#reviews">Reviews</a><a href="#privacy">Privacy</a></div><div className="footer-bottom"><small>© 2026 Mindflow</small><small>Made for self-discovery</small></div></footer>
+      <footer className="adhd-footer"><img className="footer-mark" src="/concentric-logo.svg" alt="Mindflow" /><p className="footer-intro">Science-backed wellness tools for self-discovery and daily improvement.</p><div className="footer-group"><h3>Product</h3><a href="#adhd">ADHD Test</a><a href="#assessments">Assessments</a><a href="#audio">Audio Library</a><a href="#breathing">Breathing</a></div><div className="footer-group"><h3>Company</h3><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#refund">Refund Policy</a><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#health">Health Disclaimer</a></div><div className="footer-bottom"><small>© 2026 Mind Profile. All rights reserved.</small><p>The test is free to take, but full results require a subscription. Provided for educational and entertainment purposes only, not a professional evaluation. 7-day trial for $1.99, then $39.99 a month unless canceled (prices may vary by country and promotions).</p></div></footer>
     </main>
   )
 }
