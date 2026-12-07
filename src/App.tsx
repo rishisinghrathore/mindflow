@@ -1,20 +1,17 @@
-import { Button } from "@/components/ui/button"
-
 export function App() {
+  const faqs = ["What is the ADHD trait profile?", "Is this assessment a diagnosis?", "How long does the assessment take?"]
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <main className="adhd-page">
+      <nav className="adhd-nav"><img className="adhd-logo" src="/concentric-logo.svg" alt="Mindflow" /><button className="adhd-pill">Start test</button></nav>
+      <section className="adhd-hero"><div className="adhd-hero-copy"><p className="adhd-eyebrow">Takes 5 minutes</p><h1>Discover your <span>ADHD</span><br />trait profile</h1><p className="adhd-description">Get personalized insights into your ADHD traits and how they influence your personality</p><button className="adhd-start">Start ADHD Test</button><p className="adhd-note">*No sign in required</p></div><div className="adhd-hero-image"><img src="/adhd-hero.png" alt="" /></div></section>
+      <section className="adhd-steps"><div className="adhd-step-row"><article className="adhd-step"><b>1</b><h2>Prepare yourself</h2><p>Find a quiet place where you can focus without distractions.</p></article><article className="adhd-step"><b>2</b><h2>Complete the test</h2><p>Answer 100 questions about how you focus and act day to day.</p></article></div><article className="adhd-step adhd-step-wide"><b>3</b><h2>Receive your insights</h2><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article></section>
+      <section className="attention-section"><div className="attention-heading"><p className="adhd-eyebrow">ADHD assessment</p><span className="verified-badge"><span className="verified-shield">✓</span>Verified user</span></div><h2>Understand your attention patterns</h2><p className="attention-description">Complete a short assessment to get a clear, personalized report on your focus, habits, and daily behavior.</p><div className="clarity-card"><div className="attention-art"><img className="attention-full-image" src="/attention-section.png" alt="Attention patterns preview" /></div><div className="clarity-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3></div></div></section>
+      <section className="clarity-cards"><img src="/clarity-journal-card.png" alt="Your journey to a better you" /><img src="/clarity-progress-card.png" alt="Personalized progress insights" /></section>
+      <section className="feature-cards"><article><img src="/receive-insights.svg" alt="" /><h3>Receive your insights</h3><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article><article><img src="/take-action.svg" alt="" /><h3>Take action</h3><p>Turn your insights into practical steps that support your everyday life.</p></article><article><img src="/access-anytime.svg" alt="" /><h3>Access anytime</h3><p>Return to your results whenever you want and keep moving forward.</p></article></section>
+      <section className="adhd-faq"><p className="adhd-eyebrow">FAQ</p><h2>Everything you need to know</h2>{faqs.map((question) => <button className="faq-row" key={question}><span>{question}</span><b>+</b></button>)}</section>
+      <section className="reviews"><p className="adhd-eyebrow">Reviews</p><h2>What people are saying</h2><article className="review-card"><p>“The assessment helped me understand my attention patterns in a way that finally felt clear and useful.”</p><div><span className="avatar" /><strong>Alex</strong><small>ADHD assessment</small></div></article><article className="review-card"><p>“A thoughtful, easy-to-follow experience with insights I could actually use day to day.”</p><div><span className="avatar" /><strong>Sam</strong><small>Mindflow member</small></div></article><article className="review-card"><p>“It gave me a simple way to reflect on my strengths and the habits I want to build.”</p><div><span className="avatar" /><strong>Jordan</strong><small>ADHD assessment</small></div></article></section>
+      <footer className="adhd-footer"><div className="footer-brand"><img src="/concentric-logo.svg" alt="Mindflow" /><strong>Mindflow</strong></div><p>Understand yourself, one step at a time.</p><div className="footer-links"><a href="#top">Home</a><a href="#faq">FAQ</a><a href="#reviews">Reviews</a><a href="#privacy">Privacy</a></div><div className="footer-bottom"><small>© 2026 Mindflow</small><small>Made for self-discovery</small></div></footer>
+    </main>
   )
 }
 
