@@ -6,7 +6,20 @@ export function App() {
       <section className="adhd-hero"><div className="adhd-hero-copy"><p className="adhd-eyebrow">Takes 5 minutes</p><h1>Discover your <span>ADHD</span><br />trait profile</h1><p className="adhd-description">Get personalized insights into your ADHD traits and how they influence your personality</p><button className="adhd-start">Start ADHD Test</button><p className="adhd-note">*No sign in required</p></div><div className="adhd-hero-image"><img src="/adhd-hero.png" alt="" /></div></section>
       <section className="adhd-steps"><div className="adhd-step-row"><article className="adhd-step"><b>1</b><h2>Prepare yourself</h2><p>Find a quiet place where you can focus without distractions.</p></article><article className="adhd-step"><b>2</b><h2>Complete the test</h2><p>Answer 100 questions about how you focus and act day to day.</p></article></div><article className="adhd-step adhd-step-wide"><b>3</b><h2>Receive your insights</h2><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article></section>
       <section className="attention-section"><p className="adhd-eyebrow">ADHD assessment</p><h2>Understand your attention patterns</h2><p className="attention-description">Complete a short assessment to get a clear, personalized report on your focus, habits, and daily behavior.</p><div className="clarity-card"><div className="attention-art"><img className="attention-full-image" src="/attention-section.png" alt="Attention patterns preview" /></div><div className="clarity-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3></div></div></section>
-      <section className="clarity-cards"><img src="/clarity-journal-card.png" alt="Your journey to a better you" /><img src="/clarity-progress-card.png" alt="Personalized progress insights" /></section>
+      <section className="insight-cards" aria-label="Mindflow benefits">
+        <article className="insight-card">
+          <img className="insight-card-art" src="/attention-section.png" alt="Personalized insights preview" />
+          <div className="insight-card-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3><p>Understand your patterns with clear, supportive feedback you can use every day.</p></div>
+        </article>
+        <article className="insight-card">
+          <img className="insight-card-art" src="/card-journey.svg" alt="Your journey to a better you preview" />
+          <div className="insight-card-copy"><p className="adhd-eyebrow">Your journey</p><h3>Your journey to a better you</h3><p>Build small habits, track your progress, and keep moving forward at your own pace.</p></div>
+        </article>
+        <article className="insight-card">
+          <img className="insight-card-art" src="/card-read-learn-grow.svg" alt="Read, learn and grow preview" />
+          <div className="insight-card-copy"><p className="adhd-eyebrow">Learn and grow</p><h3>Read, learn and grow</h3><p>Explore practical articles and guided tools that make wellbeing easier to understand.</p></div>
+        </article>
+      </section>
       <section className="feature-sections" aria-label="Mindflow features">
         <article className="feature-section">
           <div className="feature-section-copy">
