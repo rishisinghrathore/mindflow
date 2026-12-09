@@ -72,6 +72,8 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
   const [screen, setScreen] = useState(0)
   const [analyzing, setAnalyzing] = useState(false)
+  const [showReport, setShowReport] = useState(false)
+  const [showCheckout, setShowCheckout] = useState(false)
   const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
   const questions = [
     "I lose track of what I am doing", "I put off tasks that require sustained effort", "I misplace items I use every day", "I underestimate how long tasks will take", "I feel restless when sitting for a while",
@@ -84,7 +86,9 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const isLastScreen = screen === Math.ceil(questions.length / 5) - 1
   const questionRefs = useRef<Record<string, HTMLElement | null>>({})
   const currentScreenComplete = visibleQuestions.every((question) => Boolean(selectedAnswers[question]))
-  if (analyzing) return <AnalyzingScreen onBack={onBack} />
+  if (showCheckout) return <CheckoutScreen onBack={() => setShowCheckout(false)} />
+  if (showReport) return <ReportScreen onCheckout={() => setShowCheckout(true)} />
+  if (analyzing) return <AnalyzingScreen onBack={onBack} onComplete={() => setShowReport(true)} />
   const handleBack = () => {
     if (screen > 0) {
       setScreen((current) => current - 1)
@@ -141,7 +145,7 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   )
 }
 
-function AnalyzingScreen({ onBack }: { onBack: () => void }) {
+function AnalyzingScreen({ onBack, onComplete }: { onBack: () => void; onComplete: () => void }) {
   const stages = [
     ["ADHD Patterns", "Understanding your common attention, energy, and focus habits"],
     ["Core Strengths", "Identifying where your creativity, drive, and quick thinking shine"],
@@ -160,12 +164,16 @@ function AnalyzingScreen({ onBack }: { onBack: () => void }) {
       setStageProgress(progress)
       if (progress >= 100) {
         window.clearInterval(timer)
-        setActiveStage((stage) => stage + 1)
+        setActiveStage((stage) => {
+          const next = stage + 1
+          if (next === stages.length) window.setTimeout(onComplete, 0)
+          return next
+        })
         setStageProgress(0)
       }
     }, 50)
     return () => window.clearInterval(timer)
-  }, [activeStage])
+  }, [activeStage, onComplete])
 
   const completeCount = Math.min(activeStage, stages.length)
   const percentage = Math.min(100, Math.round((completeCount * 100 + (activeStage < stages.length ? stageProgress : 0)) / stages.length))
@@ -187,5 +195,24 @@ function AnalyzingScreen({ onBack }: { onBack: () => void }) {
     </main>
   )
 }
+
+function ReportScreen({ onCheckout }: { onCheckout: () => void }) {
+  const checkItems = ["A 20-page breakdown of your specific attention and focus patterns", "Analysis across 6 core ADHD dimensions", "Personalized recommendations and routines", "Daily challenges to build on your strengths", "Full access to our library of specialized tests", "Detailed personal reports for every assessment"]
+  const testimonials = [
+    ["Sarah K.", "I always thought I was just lazy. This report explained exactly why I avoid tasks — and what actually helps me start."],
+    ["Alex L.", "It connected everything: procrastination, impulsive decisions, emotional swings."],
+    ["Lena M.", "I’ve read about ADHD before, but this felt personal."],
+    ["Mike P.", "I stopped blaming myself and started working with my brain instead of against it."],
+  ]
+  const CheckList = ({ items }: { items: string[] }) => <div className="report-check-list">{items.map((item) => <div className="report-check-row" key={item}><img src="/report/green-check.svg" alt="" /><p>{item}</p></div>)}</div>
+  const Offer = () => <section className="report-card report-offer"><div className="report-offer-head"><div><h2>Premium ADHD Trait Report</h2><p>7-day full access</p></div><div className="report-art-badge"><img src="/report/report-art.png" alt="" /></div></div><CheckList items={["Understand how your brain works", "Explore how your focus affects daily routines", "Improve your attention"]} /><button className="report-cta" onClick={onCheckout}>Download report $1.95</button><small>30-day satisfaction guarantee · 100% Secure</small></section>
+  return <main className="report-page"><section className="report-timer"><span>Results saved for</span><span>13:42 ◌</span></section><header className="report-intro"><h1>Your ADHD Trait Report is Ready!</h1><p>Your answers revealed real patterns. Here’s what they mean – and what to do about them.</p></header><Offer /><section className="report-card"><h2>Here’s what you’ll get</h2><CheckList items={checkItems} /></section><section className="report-research"><p>Built on decades of attention and behavioral research</p><div /></section><section className="report-card"><h2>Your report is ready</h2><div className="report-preview"><img src="/report/report-art.png" alt="Report preview" /><button className="report-cta" onClick={onCheckout}>Unlock my report</button></div></section><section className="report-card report-inside"><p className="report-eyebrow">A closer look at your ADHD profile</p><h2>What’s inside your report</h2><h3>Discover your unique ADHD profile</h3><p>Gain a clearer understanding of your ADHD-related traits and how they show up in daily life.</p><h3>Explore your strengths and growth areas</h3><p>Learn how to use your best traits and manage your daily challenges.</p><h3>Improve your connections with others</h3><p>Build stronger, more effective relationships in your personal and professional life.</p><img src="/report/report-art.png" alt="Report details" /><button className="report-cta" onClick={onCheckout}>Get My Report $1.95</button></section><h2 className="report-social-title">Trusted by 20,000+ people</h2>{testimonials.map(([name, quote]) => <article className="report-testimonial" key={name}><p>“{quote}”</p><small>{name} · ✓ Verified User</small></article>)}<Offer /><section className="report-card"><h2>After reading your report, you’ll know how to:</h2><CheckList items={["Recognize your focus and distraction patterns", "Start tasks without relying on willpower", "Manage time without constant stress or urgency", "Handle emotional overwhelm more effectively", "Build routines that don’t fall apart after a few days", "Communicate your needs without frustration", "Reduce procrastination without forcing yourself", "Use your ADHD traits as strengths – not obstacles"]} /></section></main>
+}
+
+function CheckoutScreen({ onBack }: { onBack: () => void }) {
+  return <main className="checkout-page"><div className="checkout-header"><button className="checkout-back" onClick={onBack}>‹</button><div className="checkout-timer"><span>Results saved for</span><span>13:40&nbsp; ◌</span></div></div><h1>Get Instant Access to your Results!</h1><section className="checkout-form"><div className="checkout-amount"><span>Amount due:</span><strong>$1.95</strong></div><hr /><div className="pay-row"><button><img src="/checkout/social.svg" alt="" />Pay</button><button><img src="/checkout/google.svg" alt="" />Pay</button></div><p className="checkout-or">or credit card</p><input placeholder="First and last name" /><input placeholder="Email address" /><div className="checkout-card-input"><input placeholder="1234 1234 1234 1234" /><img src="/checkout/visa.svg" alt="Visa" /></div><div className="expiry-row"><input placeholder="MM / YY" /><input placeholder="CVC" /></div><button className="checkout-submit">Get Instant Access</button><p className="checkout-security">▣ All transactions are SSL secure and encrypted</p><p className="checkout-terms">By continuing, you agree to Whop’s Buyer Terms of Service and Privacy Policy.<br />Powered by Whop</p><div className="checkout-trust"><img src="/checkout/trust-1.svg" alt="" /><img src="/checkout/trust-2.svg" alt="" /><img src="/checkout/trust-3.svg" alt="" /><img src="/checkout/trust-4.svg" alt="" /></div><div className="checkout-placeholder" /><label className="checkout-consent"><input type="checkbox" /> <span>By checking this box, you agree to be charged one dollar and ninety five cents now, accept our Terms of Use, and acknowledge that you have read our Privacy Policy. Your payment will appear as “mindprofile.co” on your statement. At the end of your introductory period, you will be billed thirty nine dollars and ninety nine cents every 1 month until you cancel your subscription. You can cancel anytime. For any inquiries, contact us at support@mindprofile.co</span></label></section><InfoCard icon="/checkout/info.svg" title="An assessment fee is required for our cutting-edge personality test." text="Finding out your exact type of personality and assessing your strengths & weaknesses requires additional processing which is supported by this assessment fee." /><InfoCard icon="/checkout/guarantee.svg" title="Money back guarantee" text="If you are not fully satisfied within the 7-day trial period, just let us know and we will happily process a full refund." /><InfoCard icon="/checkout/secure.svg" title="Secure & encrypted checkout" text="We use industry-standard SSL encryption to protect your payment information." /></main>
+}
+
+function InfoCard({ icon, title, text: body }: { icon: string; title: string; text: string }) { return <section className="checkout-info"><img src={icon} alt="" /><h2>{title}</h2><p>{body}</p></section> }
 
 export default App
