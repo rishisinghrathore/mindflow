@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 export function App() {
   const [started, setStarted] = useState(false)
@@ -72,7 +72,14 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
   const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
   const questions = ["I lose track of what I am doing", "I forget instructions shortly after hearing them", "I overlook details in everyday tasks", "I find background noise distracting", "I struggle to finish reading long passages"]
-  const selectAnswer = (question: string, label: string) => setSelectedAnswers((current) => ({ ...current, [question]: label }))
+  const questionRefs = useRef<Record<string, HTMLElement | null>>({})
+  const selectAnswer = (question: string, label: string) => {
+    setSelectedAnswers((current) => ({ ...current, [question]: label }))
+    const nextQuestion = questions[questions.indexOf(question) + 1]
+    if (nextQuestion) {
+      window.setTimeout(() => questionRefs.current[nextQuestion]?.scrollIntoView({ behavior: "smooth", block: "center" }), 120)
+    }
+  }
 
   return (
     <main className="assessment-page">
@@ -82,7 +89,7 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
         <span className="assessment-progress" aria-label="5 percent complete" />
       </header>
       <h2>How true is each statement for you?</h2>
-      <section className="question-card question-card-labeled">
+      <section className="question-card question-card-labeled" ref={(node) => { questionRefs.current[questions[0]] = node }}>
         <p>I lose track of what I am doing</p>
         <div className="response-scale">
           {answers.map((label, index) => (
@@ -94,7 +101,7 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
         </div>
       </section>
       {questions.slice(1).map((question) => (
-        <section className="question-card question-card-labeled" key={question}>
+        <section className="question-card question-card-labeled" key={question} ref={(node) => { questionRefs.current[question] = node }}>
           <p>{question}</p>
           <div className="response-scale">{answers.map((label, index) => <button aria-label={label} key={label} onClick={() => selectAnswer(question, label)} className={`response-option response-${index} ${selectedAnswers[question] === label ? "selected" : ""}`}><span aria-hidden="true" /><small>{label}</small></button>)}</div>
         </section>
