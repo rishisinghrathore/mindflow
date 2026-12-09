@@ -94,9 +94,9 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
         </div>
       </section>
       {questions.slice(1).map((question) => (
-        <section className="question-card question-card-compact" key={question}>
+        <section className="question-card question-card-labeled" key={question}>
           <p>{question}</p>
-          <div className="compact-scale">{answers.map((label, index) => <button aria-label={label} key={label} onClick={() => selectAnswer(question, label)} className={`${selectedAnswers[question] === label ? "selected" : ""} response-${index}`}><span>{label}</span></button>)}</div>
+          <div className="response-scale">{answers.map((label, index) => <button aria-label={label} key={label} onClick={() => selectAnswer(question, label)} className={`response-option response-${index} ${selectedAnswers[question] === label ? "selected" : ""}`}><span aria-hidden="true" /><small>{label}</small></button>)}</div>
         </section>
       ))}
       <div className="assessment-bottom-bar">
