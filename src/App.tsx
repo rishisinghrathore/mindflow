@@ -1,9 +1,17 @@
+import { useState } from "react"
+
 export function App() {
+  const [started, setStarted] = useState(false)
   const faqs = ["What is the ADHD trait profile?", "Is this assessment a diagnosis?", "How long does the assessment take?"]
+
+  if (started) {
+    return <AssessmentScreen onBack={() => setStarted(false)} />
+  }
+
   return (
     <main className="adhd-page">
-      <nav className="adhd-nav"><img className="adhd-logo" src="/concentric-logo.svg" alt="Mindflow" /><button className="adhd-pill">Start test</button></nav>
-      <section className="adhd-hero"><div className="adhd-hero-copy"><p className="adhd-eyebrow">Takes 5 minutes</p><h1>Discover your <span>ADHD</span><br />trait profile</h1><p className="adhd-description">Get personalized insights into your ADHD traits and how they influence your personality</p><button className="adhd-start">Start ADHD Test</button><p className="adhd-note">*No sign in required</p></div><div className="adhd-hero-image"><img src="/adhd-hero.png" alt="" /></div></section>
+      <nav className="adhd-nav"><img className="adhd-logo" src="/concentric-logo.svg" alt="Mindflow" /><button className="adhd-pill" onClick={() => setStarted(true)}>Start test</button></nav>
+      <section className="adhd-hero"><div className="adhd-hero-copy"><p className="adhd-eyebrow">Takes 5 minutes</p><h1>Discover your <span>ADHD</span><br />trait profile</h1><p className="adhd-description">Get personalized insights into your ADHD traits and how they influence your personality</p><button className="adhd-start" onClick={() => setStarted(true)}>Start ADHD Test</button><p className="adhd-note">*No sign in required</p></div><div className="adhd-hero-image"><img src="/adhd-hero.png" alt="" /></div></section>
       <section className="adhd-steps"><div className="adhd-step-row"><article className="adhd-step"><b>1</b><h2>Prepare yourself</h2><p>Find a quiet place where you can focus without distractions.</p></article><article className="adhd-step"><b>2</b><h2>Complete the test</h2><p>Answer 100 questions about how you focus and act day to day.</p></article></div><article className="adhd-step adhd-step-wide"><b>3</b><h2>Receive your insights</h2><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article></section>
       <section className="attention-section"><p className="adhd-eyebrow">ADHD assessment</p><h2>Understand your attention patterns</h2><p className="attention-description">Complete a short assessment to get a clear, personalized report on your focus, habits, and daily behavior.</p><div className="clarity-card"><div className="attention-art"><img className="attention-full-image" src="/attention-section.png" alt="Attention patterns preview" /></div><div className="clarity-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3></div></div></section>
       <section className="insight-cards" aria-label="Mindflow benefits">
@@ -56,6 +64,45 @@ export function App() {
       <section className="adhd-faq"><p className="adhd-eyebrow">FAQ</p><h2>Everything you need to know</h2>{faqs.map((question) => <button className="faq-row" key={question}><span>{question}</span><b>+</b></button>)}</section>
       <section className="reviews"><p className="adhd-eyebrow">Reviews</p><h2>What people are saying</h2><article className="review-card"><p>“The assessment helped me understand my attention patterns in a way that finally felt clear and useful.”</p><div><span className="avatar" /><strong>Alex</strong><small>ADHD assessment</small></div></article><article className="review-card"><p>“A thoughtful, easy-to-follow experience with insights I could actually use day to day.”</p><div><span className="avatar" /><strong>Sam</strong><small>Mindflow member</small></div></article><article className="review-card"><p>“It gave me a simple way to reflect on my strengths and the habits I want to build.”</p><div><span className="avatar" /><strong>Jordan</strong><small>ADHD assessment</small></div></article></section>
       <footer className="adhd-footer"><img className="footer-mark" src="/concentric-logo.svg" alt="Mindflow" /><p className="footer-intro">Science-backed wellness tools for self-discovery and daily improvement.</p><div className="footer-group"><h3>Product</h3><a href="#adhd">ADHD Test</a><a href="#assessments">Assessments</a><a href="#audio">Audio Library</a><a href="#breathing">Breathing</a></div><div className="footer-group"><h3>Company</h3><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#refund">Refund Policy</a><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#health">Health Disclaimer</a></div><div className="footer-bottom"><small>© 2026 Mind Profile. All rights reserved.</small><p>The test is free to take, but full results require a subscription. Provided for educational and entertainment purposes only, not a professional evaluation. 7-day trial for $1.99, then $39.99 a month unless canceled (prices may vary by country and promotions).</p></div></footer>
+    </main>
+  )
+}
+
+function AssessmentScreen({ onBack }: { onBack: () => void }) {
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
+  const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
+  const questions = ["I lose track of what I am doing", "I forget instructions shortly after hearing them", "I overlook details in everyday tasks", "I find background noise distracting", "I struggle to finish reading long passages"]
+  const selectAnswer = (question: string, label: string) => setSelectedAnswers((current) => ({ ...current, [question]: label }))
+
+  return (
+    <main className="assessment-page">
+      <header className="assessment-header">
+        <button className="assessment-back" aria-label="Back to introduction" onClick={onBack}>‹</button>
+        <h1>ADHD Assessment</h1>
+        <span className="assessment-progress" aria-label="5 percent complete" />
+      </header>
+      <h2>How true is each statement for you?</h2>
+      <section className="question-card question-card-labeled">
+        <p>I lose track of what I am doing</p>
+        <div className="response-scale">
+          {answers.map((label, index) => (
+            <button className={`response-option response-${index} ${selectedAnswers[questions[0]] === label ? "selected" : ""}`} key={label} onClick={() => selectAnswer(questions[0], label)}>
+              <span aria-hidden="true" />
+              <small>{label}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+      {questions.slice(1).map((question) => (
+        <section className="question-card question-card-compact" key={question}>
+          <p>{question}</p>
+          <div className="compact-scale">{answers.map((label, index) => <button aria-label={label} key={label} onClick={() => selectAnswer(question, label)} className={`${selectedAnswers[question] === label ? "selected" : ""} response-${index}`}><span>{label}</span></button>)}</div>
+        </section>
+      ))}
+      <div className="assessment-bottom-bar">
+        <button className={`assessment-next ${Object.keys(selectedAnswers).length === questions.length ? "enabled" : ""}`} disabled={Object.keys(selectedAnswers).length !== questions.length}>Next</button>
+        <p className="assessment-note">All questions must be answered before you continue.</p>
+      </div>
     </main>
   )
 }
