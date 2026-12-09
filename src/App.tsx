@@ -70,12 +70,21 @@ export function App() {
 
 function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
+  const [screen, setScreen] = useState(0)
   const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
-  const questions = ["I lose track of what I am doing", "I forget instructions shortly after hearing them", "I overlook details in everyday tasks", "I find background noise distracting", "I struggle to finish reading long passages"]
+  const questions = [
+    "I lose track of what I am doing", "I put off tasks that require sustained effort", "I misplace items I use every day", "I underestimate how long tasks will take", "I feel restless when sitting for a while",
+    "I forget instructions shortly after hearing them", "I start projects without finishing them", "I forget important dates or deadlines", "I struggle to plan my day", "I fidget during meetings or classes",
+    "I overlook details in everyday tasks", "I find repetitive tasks difficult to complete", "I struggle to remember appointments", "I find it hard to prioritize tasks", "I prefer activities that involve movement",
+    "I find background noise distracting", "I switch tasks before finishing the first one", "I leave home without things I need", "I often rush to meet deadlines", "I find quiet activities challenging",
+    "I struggle to finish reading long passages", "I need reminders to complete routine work", "I forget why I entered a room", "I lose track of time while working", "I feel an urge to get up and move",
+  ]
+  const visibleQuestions = questions.slice(screen * 5, screen * 5 + 5)
+  const isLastScreen = screen === Math.ceil(questions.length / 5) - 1
   const questionRefs = useRef<Record<string, HTMLElement | null>>({})
   const selectAnswer = (question: string, label: string) => {
     setSelectedAnswers((current) => ({ ...current, [question]: label }))
-    const nextQuestion = questions[questions.indexOf(question) + 1]
+    const nextQuestion = visibleQuestions[visibleQuestions.indexOf(question) + 1]
     if (nextQuestion) {
       window.setTimeout(() => questionRefs.current[nextQuestion]?.scrollIntoView({ behavior: "smooth", block: "center" }), 120)
     }
@@ -86,28 +95,24 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
       <header className="assessment-header">
         <button className="assessment-back" aria-label="Back to introduction" onClick={onBack}>‹</button>
         <h1>ADHD Assessment</h1>
-        <span className="assessment-progress" aria-label="5 percent complete" />
+        <span className="assessment-progress" aria-label={`${Math.round(((screen + 1) / 5) * 100)} percent complete`} />
       </header>
       <h2>How true is each statement for you?</h2>
-      <section className="question-card question-card-labeled" ref={(node) => { questionRefs.current[questions[0]] = node }}>
-        <p>I lose track of what I am doing</p>
+      {visibleQuestions.map((question) => (
+        <section className="question-card question-card-labeled" key={question} ref={(node) => { questionRefs.current[question] = node }}>
+        <p>{question}</p>
         <div className="response-scale">
           {answers.map((label, index) => (
-            <button className={`response-option response-${index} ${selectedAnswers[questions[0]] === label ? "selected" : ""}`} key={label} onClick={() => selectAnswer(questions[0], label)}>
+            <button className={`response-option response-${index} ${selectedAnswers[question] === label ? "selected" : ""}`} key={label} onClick={() => selectAnswer(question, label)}>
               <span aria-hidden="true" />
               <small>{label}</small>
             </button>
           ))}
         </div>
-      </section>
-      {questions.slice(1).map((question) => (
-        <section className="question-card question-card-labeled" key={question} ref={(node) => { questionRefs.current[question] = node }}>
-          <p>{question}</p>
-          <div className="response-scale">{answers.map((label, index) => <button aria-label={label} key={label} onClick={() => selectAnswer(question, label)} className={`response-option response-${index} ${selectedAnswers[question] === label ? "selected" : ""}`}><span aria-hidden="true" /><small>{label}</small></button>)}</div>
         </section>
       ))}
       <div className="assessment-bottom-bar">
-        <button className={`assessment-next ${Object.keys(selectedAnswers).length === questions.length ? "enabled" : ""}`} disabled={Object.keys(selectedAnswers).length !== questions.length}>Next</button>
+        <button className={`assessment-next ${visibleQuestions.every((question) => selectedAnswers[question]) ? "enabled" : ""}`} disabled={!visibleQuestions.every((question) => selectedAnswers[question])} onClick={() => { if (!isLastScreen) { setScreen((current) => current + 1); window.scrollTo({ top: 0, behavior: "smooth" }) } }}> {isLastScreen ? "Finish" : "Next"}</button>
         <p className="assessment-note">All questions must be answered before you continue.</p>
       </div>
     </main>
