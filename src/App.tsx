@@ -100,14 +100,14 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
         </header>
       </div>
       <h2>How true is each statement for you?</h2>
-      {visibleQuestions.map((question) => (
-        <section className="question-card question-card-labeled" key={question} ref={(node) => { questionRefs.current[question] = node }}>
+      {visibleQuestions.map((question, questionIndex) => (
+        <section className={`question-card ${questionIndex === 0 ? "question-card-labeled" : "question-card-compact"}`} key={question} ref={(node) => { questionRefs.current[question] = node }}>
         <p>{question}</p>
-        <div className="response-scale">
-          {answers.map((label, index) => (
-            <button className={`response-option response-${index} ${selectedAnswers[question] === label ? "selected" : ""}`} key={label} onClick={() => selectAnswer(question, label)}>
+        <div className={questionIndex === 0 ? "response-scale" : "compact-scale"}>
+          {answers.map((label, answerIndex) => (
+            <button className={`response-option response-${answerIndex} ${selectedAnswers[question] === label ? "selected" : ""}`} key={label} onClick={() => selectAnswer(question, label)}>
               <span aria-hidden="true" />
-              <small>{label}</small>
+              {questionIndex === 0 && <small>{label}</small>}
             </button>
           ))}
         </div>

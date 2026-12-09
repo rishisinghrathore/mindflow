@@ -311,3 +311,4 @@
 .assessment-bottom-bar{border-top:0!important}
 .assessment-page{padding-bottom:180px!important}.assessment-bottom-bar{padding-bottom:20px!important;box-shadow:0 -8px 18px rgba(248,248,244,.88)}
 .assessment-nav{height:47px;display:flex;align-items:center;gap:8px}.assessment-nav .assessment-back{flex:0 0 47px}.assessment-nav .assessment-header{flex:1}
+.question-card-compact{height:141.33px!important;min-height:141.33px!important;box-sizing:border-box}.question-card-compact .compact-scale{margin-top:28px!important}.question-card-compact .compact-scale button{height:44.13px!important;min-height:44.13px!important}.question-card-compact .compact-scale button::before{width:44.13px!important;height:44.13px!important;min-width:44.13px;min-height:44.13px}.question-card-compact .compact-scale button.selected::after{width:44.13px;height:44.13px}
