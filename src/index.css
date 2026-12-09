@@ -308,3 +308,4 @@
 .question-card-compact{height:auto!important;min-height:125px!important;overflow:visible}.question-card-compact .compact-scale{height:62px!important;margin-bottom:0}.question-card-compact .compact-scale button{height:62px!important;min-height:62px!important}
 .question-card-compact{min-height:140px!important;height:auto!important}.question-card-compact .compact-scale{margin-top:28px!important}
 .assessment-bottom-bar{position:fixed!important;left:50%;bottom:0!important;transform:translateX(-50%);width:min(100%,393px);box-sizing:border-box;margin:0!important}
+.assessment-bottom-bar{border-top:0!important}
