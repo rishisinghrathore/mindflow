@@ -310,3 +310,4 @@
 .assessment-bottom-bar{position:fixed!important;left:50%;bottom:0!important;transform:translateX(-50%);width:min(100%,393px);box-sizing:border-box;margin:0!important}
 .assessment-bottom-bar{border-top:0!important}
 .assessment-page{padding-bottom:180px!important}.assessment-bottom-bar{padding-bottom:20px!important;box-shadow:0 -8px 18px rgba(248,248,244,.88)}
+.assessment-nav{height:47px;display:flex;align-items:center;gap:8px}.assessment-nav .assessment-back{flex:0 0 47px}.assessment-nav .assessment-header{flex:1}

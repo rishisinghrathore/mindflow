@@ -92,11 +92,13 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <main className="assessment-page">
-      <header className="assessment-header">
+      <div className="assessment-nav">
         <button className="assessment-back" aria-label="Back to introduction" onClick={onBack}>‹</button>
-        <h1>ADHD Assessment</h1>
-        <span className="assessment-progress" aria-label={`${Math.round(((screen + 1) / 5) * 100)} percent complete`} />
-      </header>
+        <header className="assessment-header">
+          <h1>ADHD Assessment</h1>
+          <span className="assessment-progress" aria-label={`${Math.round(((screen + 1) / 5) * 100)} percent complete`} />
+        </header>
+      </div>
       <h2>How true is each statement for you?</h2>
       {visibleQuestions.map((question) => (
         <section className="question-card question-card-labeled" key={question} ref={(node) => { questionRefs.current[question] = node }}>
