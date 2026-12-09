@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 export function App() {
   const [started, setStarted] = useState(false)
@@ -71,6 +71,7 @@ export function App() {
 function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
   const [screen, setScreen] = useState(0)
+  const [analyzing, setAnalyzing] = useState(false)
   const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
   const questions = [
     "I lose track of what I am doing", "I put off tasks that require sustained effort", "I misplace items I use every day", "I underestimate how long tasks will take", "I feel restless when sitting for a while",
@@ -82,6 +83,16 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const visibleQuestions = questions.slice(screen * 5, screen * 5 + 5)
   const isLastScreen = screen === Math.ceil(questions.length / 5) - 1
   const questionRefs = useRef<Record<string, HTMLElement | null>>({})
+  const currentScreenComplete = visibleQuestions.every((question) => Boolean(selectedAnswers[question]))
+  if (analyzing) return <AnalyzingScreen onBack={onBack} />
+  const handleBack = () => {
+    if (screen > 0) {
+      setScreen((current) => current - 1)
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    } else {
+      onBack()
+    }
+  }
   const selectAnswer = (question: string, label: string) => {
     setSelectedAnswers((current) => ({ ...current, [question]: label }))
     const nextQuestion = visibleQuestions[visibleQuestions.indexOf(question) + 1]
@@ -89,33 +100,89 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
       window.setTimeout(() => questionRefs.current[nextQuestion]?.scrollIntoView({ behavior: "smooth", block: "center" }), 120)
     }
   }
+  const handleNext = () => {
+    if (!currentScreenComplete) return
+    if (isLastScreen) {
+      setAnalyzing(true)
+      return
+    }
+    setScreen((current) => current + 1)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   return (
     <main className="assessment-page">
       <div className="assessment-nav">
-        <button className="assessment-back" aria-label="Back to introduction" onClick={onBack}>‹</button>
+        <button className="assessment-back" aria-label={screen > 0 ? "Back to previous question screen" : "Back to introduction"} onClick={handleBack}>‹</button>
         <header className="assessment-header">
           <h1>ADHD Assessment</h1>
           <span className="assessment-progress" aria-label={`${Math.round(((screen + 1) / 5) * 100)} percent complete`} />
         </header>
       </div>
       <h2>How true is each statement for you?</h2>
-      {visibleQuestions.map((question, questionIndex) => (
-        <section className={`question-card ${questionIndex === 0 ? "question-card-labeled" : "question-card-compact"}`} key={question} ref={(node) => { questionRefs.current[question] = node }}>
+      {visibleQuestions.map((question) => (
+        <section className="question-card question-card-labeled" key={question} ref={(node) => { questionRefs.current[question] = node }}>
         <p>{question}</p>
-        <div className={questionIndex === 0 ? "response-scale" : "compact-scale"}>
+        <div className="response-scale">
           {answers.map((label, answerIndex) => (
             <button className={`response-option response-${answerIndex} ${selectedAnswers[question] === label ? "selected" : ""}`} key={label} onClick={() => selectAnswer(question, label)}>
               <span aria-hidden="true" />
-              {questionIndex === 0 && <small>{label}</small>}
+              <small>{label}</small>
             </button>
           ))}
         </div>
         </section>
       ))}
       <div className="assessment-bottom-bar">
-        <button className={`assessment-next ${visibleQuestions.every((question) => selectedAnswers[question]) ? "enabled" : ""}`} disabled={!visibleQuestions.every((question) => selectedAnswers[question])} onClick={() => { if (!isLastScreen) { setScreen((current) => current + 1); window.scrollTo({ top: 0, behavior: "smooth" }) } }}> {isLastScreen ? "Finish" : "Next"}</button>
+        <button type="button" className={`assessment-next ${currentScreenComplete ? "enabled" : ""}`} disabled={!currentScreenComplete} onClick={handleNext}>{isLastScreen ? "Finish" : "Next"}</button>
         <p className="assessment-note">All questions must be answered before you continue.</p>
+      </div>
+    </main>
+  )
+}
+
+function AnalyzingScreen({ onBack }: { onBack: () => void }) {
+  const stages = [
+    ["ADHD Patterns", "Understanding your common attention, energy, and focus habits"],
+    ["Core Strengths", "Identifying where your creativity, drive, and quick thinking shine"],
+    ["Daily Challenges", "Exploring patterns that affect your routines and responsibilities"],
+    ["Emotional Wellbeing", "Understanding how you respond to stress and everyday demands"],
+    ["Personalized Insights", "Preparing practical strategies based on your responses"],
+  ]
+  const [activeStage, setActiveStage] = useState(0)
+  const [stageProgress, setStageProgress] = useState(0)
+
+  useEffect(() => {
+    if (activeStage >= stages.length) return
+    const startedAt = Date.now()
+    const timer = window.setInterval(() => {
+      const progress = Math.min(100, ((Date.now() - startedAt) / 2000) * 100)
+      setStageProgress(progress)
+      if (progress >= 100) {
+        window.clearInterval(timer)
+        setActiveStage((stage) => stage + 1)
+        setStageProgress(0)
+      }
+    }, 50)
+    return () => window.clearInterval(timer)
+  }, [activeStage])
+
+  const completeCount = Math.min(activeStage, stages.length)
+  const percentage = Math.min(100, Math.round((completeCount * 100 + (activeStage < stages.length ? stageProgress : 0)) / stages.length))
+
+  return (
+    <main className="assessment-page analyzing-page">
+      <div className="assessment-nav">
+        <button className="assessment-back" aria-label="Back to introduction" onClick={onBack}>‹</button>
+        <header className="assessment-header"><h1>ADHD Assessment</h1><span className="assessment-progress" aria-label={`${percentage}% complete`} /></header>
+      </div>
+      <div className="analysis-list">
+        {stages.map(([title, description], index) => {
+          const done = index < activeStage
+          const running = index === activeStage && activeStage < stages.length
+          const fill = done ? 100 : running ? stageProgress : 0
+          return <article className="analysis-card" key={title} style={{ background: `linear-gradient(to right, #e2f0d5 ${fill}%, #f8f8f4 ${fill}%)` }}><div><h2>{title}</h2><p>{description}</p></div><div className="analysis-status-wrap"><span className={`analysis-status ${done ? "complete" : ""}`}>{done ? "✓" : ""}</span>{running && <small>{Math.round(stageProgress)}%</small>}</div></article>
+        })}
       </div>
     </main>
   )
