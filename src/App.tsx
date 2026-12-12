@@ -75,6 +75,7 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const [showReport, setShowReport] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)
   const [showLogin, setShowLogin] = useState(false)
+  const [showJournal, setShowJournal] = useState(false)
   const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
   const questions = [
     "I lose track of what I am doing", "I put off tasks that require sustained effort", "I misplace items I use every day", "I underestimate how long tasks will take", "I feel restless when sitting for a while",
@@ -87,7 +88,8 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const isLastScreen = screen === Math.ceil(questions.length / 5) - 1
   const questionRefs = useRef<Record<string, HTMLElement | null>>({})
   const currentScreenComplete = visibleQuestions.every((question) => Boolean(selectedAnswers[question]))
-  if (showLogin) return <LoginScreen />
+  if (showJournal) return <JournalScreen />
+  if (showLogin) return <LoginScreen onContinue={() => setShowJournal(true)} />
   if (showCheckout) return <CheckoutScreen onBack={() => setShowCheckout(false)} onContinue={() => setShowLogin(true)} />
   if (showReport) return <ReportScreen onCheckout={() => setShowCheckout(true)} />
   if (analyzing) return <AnalyzingScreen onBack={onBack} onComplete={() => setShowReport(true)} />
@@ -217,6 +219,36 @@ function CheckoutScreen({ onBack, onContinue }: { onBack: () => void; onContinue
 
 function InfoCard({ icon, title, text: body }: { icon: string; title: string; text: string }) { const resolvedIcon = title.startsWith("An assessment fee") ? "/checkout/exclamation.svg" : icon; return <section className="checkout-info">{title === "Money back guarantee" ? <span className="outline-check-icon" aria-label="Completed" /> : <img src={resolvedIcon} alt="" />}<h2>{title}</h2><p>{body}</p></section> }
 
-function LoginScreen() { return <main className="login-page"><img className="login-logo" src="/login-logo.svg" alt="" /><section className="login-card"><h1>Sign into your account</h1><input placeholder="Email address" /><button>Continue</button><a href="#password">Sign in with password</a><div className="login-divider"><span />or continue with<span /></div><button className="login-google"><img src="/login-google.svg" alt="" />Sign in with Google</button></section></main> }
+function LoginScreen({ onContinue }: { onContinue: () => void }) { return <main className="login-page"><img className="login-logo" src="/login-logo.svg" alt="" /><section className="login-card"><h1>Sign into your account</h1><input placeholder="Email address" /><button onClick={onContinue}>Continue</button><a href="#password">Sign in with password</a><div className="login-divider"><span />or continue with<span /></div><button className="login-google"><img src="/login-google.svg" alt="" />Sign in with Google</button></section></main> }
+
+function JournalScreen() {
+  const [showEntries, setShowEntries] = useState(false)
+  if (showEntries) return <EntriesScreen onWrite={() => setShowEntries(false)} />
+  return <main className="journal-page">
+    <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
+    <nav className="journal-tabs"><button className="journal-tab active"><img src="/journal/write.svg" alt="" /><span>Write</span></button><button className="journal-tab" onClick={() => setShowEntries(true)}><img src="/journal/entries.svg" alt="" /><span>Entries</span></button></nav>
+    <h1>What’s on your mind?</h1>
+    <p className="journal-date">Today is Tuesday, 3 November 2026.</p>
+    <section className="journal-editor"><p>Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting it go.</p><small>Your thoughts are private.</small></section>
+    <button className="journal-save">Save entry</button>
+    <footer className="journal-nav"><img src="/journal/home.svg" alt="Home" /><img src="/journal/journal.svg" alt="Journal" /><img src="/journal/insights.svg" alt="Insights" /><img src="/journal/audio.svg" alt="Audio" /><img src="/journal/breathing.svg" alt="Breathing" /><img src="/journal/library.svg" alt="Library" /></footer>
+  </main>
+}
+
+function EntriesScreen({ onWrite }: { onWrite: () => void }) {
+  return <main className="journal-page entries-page">
+    <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
+    <nav className="journal-tabs"><button className="journal-tab" onClick={onWrite}><img src="/journal/write-entries.svg" alt="" /><span>Write</span></button><button className="journal-tab active entries-active"><img src="/journal/entries-active.svg" alt="" /><span>Entries</span></button></nav>
+    <h1>Your journal entries</h1>
+    <p className="journal-date">Your notes, one day at a time.</p>
+    <section className="saved-entry">
+      <div className="weekly-calendar">{[["Sat","31"],["Sun","1"],["Mon","2"],["Tue","3"],["Wed","4"],["Thu","5"],["Fri","6"]].map(([day,date], index) => <div className={index === 3 ? "calendar-day selected" : "calendar-day muted"} key={day}><small>{day}</small><strong>{date}</strong></div>)}</div>
+      <div className="entry-divider" />
+      <p className="entry-copy">Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting the rest wait until tomorrow.</p>
+      <div className="entry-controls"><button className="previous-day"><img src="/journal/previous.svg" alt="Previous day" /></button><span>Today</span><button className="next-day"><img src="/journal/next.svg" alt="Next day" /></button></div>
+    </section>
+    <footer className="journal-nav"><img src="/journal/home.svg" alt="Home" /><img src="/journal/journal.svg" alt="Journal" /><img src="/journal/insights.svg" alt="Insights" /><img src="/journal/audio.svg" alt="Audio" /><img src="/journal/breathing.svg" alt="Breathing" /><img src="/journal/library.svg" alt="Library" /></footer>
+  </main>
+}
 
 export default App
