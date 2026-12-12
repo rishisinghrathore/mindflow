@@ -236,7 +236,9 @@ function JournalScreen() {
 function EntriesScreen({ onWrite }: { onWrite: () => void }) {
   const [selectedDate, setSelectedDate] = useState(() => new Date())
   const [direction, setDirection] = useState(0)
+  const touchStartX = useRef<number | null>(null)
   const changeDate = (days: number) => {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(20)
     setDirection(days > 0 ? 1 : -1)
     setSelectedDate((current) => {
       const next = new Date(current)
@@ -257,7 +259,7 @@ function EntriesScreen({ onWrite }: { onWrite: () => void }) {
     <nav className="journal-tabs"><button className="journal-tab" onClick={onWrite}><img src="/journal/write-entries.svg" alt="" /><span>Write</span></button><button className="journal-tab active entries-active"><img src="/journal/entries-active.svg" alt="" /><span>Entries</span></button></nav>
     <h1>Your journal entries</h1>
     <p className="journal-date">Your notes, one day at a time.</p>
-    <section className="saved-entry">
+    <section className="saved-entry" onTouchStart={(event) => { touchStartX.current = event.changedTouches[0]?.clientX ?? null }} onTouchEnd={(event) => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX ?? null; touchStartX.current = null; if (start === null || end === null || Math.abs(end - start) < 40) return; changeDate(end < start ? 1 : -1) }}>
       <div className="weekly-calendar">{weekDates.map((date) => { const isSelected = date.toDateString() === selectedDate.toDateString(); return <div className={isSelected ? "calendar-day selected" : "calendar-day muted"} key={date.toISOString()}><small>{formatDay(date)}</small><strong>{formatDate(date)}</strong></div> })}</div>
       <div className="entry-divider" />
       <AnimatePresence mode="wait" initial={false} custom={direction}>
