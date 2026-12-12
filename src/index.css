@@ -343,7 +343,9 @@
 .journal-tabs [data-tabs-label]{color:#48443f!important}
 .journal-nav{box-shadow:0 -4px 14px rgba(72,68,63,.08)}
 .journal-nav button{border:0;background:transparent;padding:0;display:flex;align-items:flex-start;justify-content:center;cursor:pointer}
-.journal-nav button.nav-active img{filter:brightness(.58);transform:scale(1.06)}
+.journal-nav img{filter:brightness(0)}
+.journal-nav button:not(.nav-active){opacity:.42}
+.journal-nav button.nav-active img{transform:scale(1.06)}
 .library-page{min-height:100svh;background:#f7f7f4;color:#48443f;width:min(100%,393px);margin:auto;box-sizing:border-box;padding-bottom:82px;overflow:hidden}
 .library-page .journal-header{height:80px}
 .library-tabs{height:48px;margin:8px 16px 15px;padding:4px;background:#efefea;border-radius:24px;display:flex;gap:4px;box-sizing:border-box}
@@ -351,6 +353,8 @@
 .library-tab img{width:20px;height:20px;display:block}
 .library-tab.active{background:#fff;color:#48443f;box-shadow:0 1px 3px rgba(72,68,63,.04)}
 .library-sections{padding:0 16px}
+.library-empty{min-height:220px;border-radius:18px;background:#eaeaea;display:flex;align-items:center;justify-content:center;color:#96938f;font-size:13px}
+.empty-nav-page{min-height:calc(100svh - 162px);padding:28px 22px;box-sizing:border-box}.empty-nav-page h1{margin:0;font-size:25px;font-weight:500}
 .library-section{padding:0 0 34px}
 .library-section h1{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:500;letter-spacing:-.03em}
 .library-description{margin:0 0 16px;color:#96938f;font-size:13px;line-height:1.45}
