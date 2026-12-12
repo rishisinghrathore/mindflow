@@ -227,7 +227,7 @@ function JournalScreen() {
     <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
     <nav className="journal-tabs"><motion.button className={`journal-tab ${activeTab === "write" ? "active" : ""}`} onClick={() => navigate("/journal")} whileTap={{ scale: 0.96 }}><img src="/journal/write.svg" alt="" /><span>Write</span></motion.button><motion.button className={`journal-tab ${activeTab === "entries" ? "active" : ""}`} onClick={() => navigate("/journal/entries")} whileTap={{ scale: 0.96 }}><img src="/journal/entries.svg" alt="" /><span>Entries</span></motion.button></nav>
     <Outlet />
-    <footer className="journal-nav"><button onClick={() => navigate("/adhd")}><img src="/journal/home.svg" alt="Home" /></button><button className={!isLibrary ? "nav-active" : ""} onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button><img src="/journal/insights.svg" alt="Insights" /></button><button><img src="/journal/audio.svg" alt="Audio" /></button><button><img src="/journal/breathing.svg" alt="Breathing" /></button><button className={isLibrary ? "nav-active" : ""} onClick={() => navigate("/library")}><img src="/journal/library.svg" alt="Library" /></button></footer>
+    <footer className="journal-nav"><button onClick={() => navigate("/home")}><img src="/journal/home.svg" alt="Home" /></button><button className={!isLibrary ? "nav-active" : ""} onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button><img src="/journal/insights.svg" alt="Insights" /></button><button><img src="/journal/audio.svg" alt="Audio" /></button><button><img src="/journal/breathing.svg" alt="Breathing" /></button><button className={isLibrary ? "nav-active" : ""} onClick={() => navigate("/library")}><img src="/journal/library.svg" alt="Library" /></button></footer>
   </main>
 }
 
@@ -285,6 +285,13 @@ function HomeScreen() {
   return <main className="home-page"><header className="home-header"><img src="/login-logo.svg" alt="Mindflow" /></header><section className="home-greeting"><p>GOOD MORNING</p><h1>Good morning, Rishi</h1><span>Take a moment to check in with yourself and choose one small thing to focus on today.</span></section><section className="home-journal-entry"><div className="home-calendar"><span><small>Wed</small><b>9</b></span><span><small>Thu</small><b>10</b></span><span><small>Fri</small><b>11</b></span><span className="selected"><small>Sat</small><b>12</b></span><span className="muted"><small>Sun</small><b>13</b></span><span className="muted"><small>Mon</small><b>14</b></span><span className="muted"><small>Tue</small><b>15</b></span></div><div className="home-entry-divider" /><p>Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting the rest wait until tomorrow.</p><div className="home-entry-controls"><button className="previous-day"><img src="/journal/previous.svg" alt="Previous day" /></button><span>Dec 12</span><button className="next-day"><img src="/journal/next.svg" alt="Next day" /></button></div></section><footer className="journal-nav"><button className="nav-active"><img src="/journal/home.svg" alt="Home" /></button><button onClick={() => navigate('/journal')}><img src="/journal/journal.svg" alt="Journal" /></button><button onClick={() => navigate('/insights')}><img src="/journal/insights.svg" alt="Insights" /></button><button onClick={() => navigate('/audio')}><img src="/journal/audio.svg" alt="Audio" /></button><button onClick={() => navigate('/breathing')}><img src="/journal/breathing.svg" alt="Breathing" /></button><button onClick={() => navigate('/library')}><img src="/journal/library.svg" alt="Library" /></button></footer></main>
 }
 
+function PostLoginShell() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const active = location.pathname.startsWith("/journal") ? "journal" : location.pathname.startsWith("/library") ? "library" : location.pathname.startsWith("/insights") ? "insights" : location.pathname.startsWith("/audio") ? "audio" : location.pathname.startsWith("/breathing") ? "breathing" : location.pathname.startsWith("/home") ? "home" : ""
+  return <main className="post-login-shell"><Outlet /><footer className="journal-nav shell-nav"><button className={active === "home" ? "nav-active" : ""} onClick={() => navigate("/home")}><img src="/journal/home.svg" alt="Home" /></button><button className={active === "journal" ? "nav-active" : ""} onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button className={active === "insights" ? "nav-active" : ""} onClick={() => navigate("/insights")}><img src="/journal/insights.svg" alt="Insights" /></button><button className={active === "audio" ? "nav-active" : ""} onClick={() => navigate("/audio")}><img src="/journal/audio.svg" alt="Audio" /></button><button className={active === "breathing" ? "nav-active" : ""} onClick={() => navigate("/breathing")}><img src="/journal/breathing.svg" alt="Breathing" /></button><button className={active === "library" ? "nav-active" : ""} onClick={() => navigate("/library")}><img src="/journal/library.svg" alt="Library" /></button></footer></main>
+}
+
 function LibraryScreen() {
   const navigate = useNavigate()
   const [activeLibraryTab, setActiveLibraryTab] = useState<"articles" | "courses" | "pdfs">("articles")
@@ -315,19 +322,18 @@ function RoutedApp() {
   const navigate = useNavigate()
   return <Routes>
     <Route path="/" element={<LandingScreen />} />
-    <Route path="/home" element={<HomeScreen />} />
+    <Route element={<PostLoginShell />}>
+      <Route path="home" element={<HomeScreen />} />
+      <Route path="journal" element={<JournalScreen />}><Route index element={<JournalWriteScreen />} /><Route path="entries" element={<EntriesScreen />} /></Route>
+      <Route path="library" element={<LibraryScreen />} />
+      <Route path="insights" element={<EmptyNavScreen title="Insights" />} />
+      <Route path="audio" element={<EmptyNavScreen title="Audio" />} />
+      <Route path="breathing" element={<EmptyNavScreen title="Breathing" />} />
+    </Route>
     <Route path="/adhd" element={<AssessmentScreen onBack={() => navigate("/")} />} />
     <Route path="/adhd/results" element={<ReportScreen onCheckout={() => navigate("/checkout")} />} />
     <Route path="/checkout" element={<CheckoutScreen onBack={() => navigate("/adhd/results")} onContinue={() => navigate("/login")} />} />
     <Route path="/login" element={<LoginScreen onContinue={() => navigate("/journal")} />} />
-    <Route path="/journal" element={<JournalScreen />}>
-      <Route index element={<JournalWriteScreen />} />
-      <Route path="entries" element={<EntriesScreen />} />
-    </Route>
-    <Route path="/library" element={<LibraryScreen />} />
-    <Route path="/insights" element={<EmptyNavScreen title="Insights" />} />
-    <Route path="/audio" element={<EmptyNavScreen title="Audio" />} />
-    <Route path="/breathing" element={<EmptyNavScreen title="Breathing" />} />
     <Route path="*" element={<LandingScreen />} />
   </Routes>
 }
