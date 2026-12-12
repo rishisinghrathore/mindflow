@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react"
+import { BrowserRouter, Route, Routes, useNavigate, useSearchParams } from "react-router-dom"
 
-export function App() {
+function LandingScreen() {
+  const navigate = useNavigate()
   const [started, setStarted] = useState(false)
   const faqs = ["What is the ADHD trait profile?", "Is this assessment a diagnosis?", "How long does the assessment take?"]
 
-  if (started) {
-    return <AssessmentScreen onBack={() => setStarted(false)} />
-  }
+  if (started) return <AssessmentScreen onBack={() => setStarted(false)} />
 
   return (
     <main className="adhd-page">
-      <nav className="adhd-nav"><img className="adhd-logo" src="/concentric-logo.svg" alt="Mindflow" /><button className="adhd-pill" onClick={() => setStarted(true)}>Start test</button></nav>
-      <section className="adhd-hero"><div className="adhd-hero-copy"><p className="adhd-eyebrow">Takes 5 minutes</p><h1>Discover your <span>ADHD</span><br />trait profile</h1><p className="adhd-description">Get personalized insights into your ADHD traits and how they influence your personality</p><button className="adhd-start" onClick={() => setStarted(true)}>Start ADHD Test</button><p className="adhd-note">*No sign in required</p></div><div className="adhd-hero-image"><img src="/adhd-hero.png" alt="" /></div></section>
+      <nav className="adhd-nav"><img className="adhd-logo" src="/concentric-logo.svg" alt="Mindflow" /><button className="adhd-pill" onClick={() => navigate("/adhd?step=1")}>Start test</button></nav>
+      <section className="adhd-hero"><div className="adhd-hero-copy"><p className="adhd-eyebrow">Takes 5 minutes</p><h1>Discover your <span>ADHD</span><br />trait profile</h1><p className="adhd-description">Get personalized insights into your ADHD traits and how they influence your personality</p><button className="adhd-start" onClick={() => navigate("/adhd?step=1")}>Start ADHD Test</button><p className="adhd-note">*No sign in required</p></div><div className="adhd-hero-image"><img src="/adhd-hero.png" alt="" /></div></section>
       <section className="adhd-steps"><div className="adhd-step-row"><article className="adhd-step"><b>1</b><h2>Prepare yourself</h2><p>Find a quiet place where you can focus without distractions.</p></article><article className="adhd-step"><b>2</b><h2>Complete the test</h2><p>Answer 100 questions about how you focus and act day to day.</p></article></div><article className="adhd-step adhd-step-wide"><b>3</b><h2>Receive your insights</h2><p>Get a clear report on your attention patterns, strengths, and challenges.</p></article></section>
       <section className="attention-section"><p className="adhd-eyebrow">ADHD assessment</p><h2>Understand your attention patterns</h2><p className="attention-description">Complete a short assessment to get a clear, personalized report on your focus, habits, and daily behavior.</p><div className="clarity-card"><div className="attention-art"><img className="attention-full-image" src="/attention-section.png" alt="Attention patterns preview" /></div><div className="clarity-copy"><p className="adhd-eyebrow">Personalized insights</p><h3>Find clarity in how your mind works</h3></div></div></section>
       <section className="insight-cards" aria-label="Mindflow benefits">
@@ -69,13 +69,11 @@ export function App() {
 }
 
 function AssessmentScreen({ onBack }: { onBack: () => void }) {
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
-  const [screen, setScreen] = useState(0)
+  const [screen, setScreen] = useState(() => Math.max(0, Math.min(4, Number(searchParams.get("step") ?? "1") - 1)))
   const [analyzing, setAnalyzing] = useState(false)
-  const [showReport, setShowReport] = useState(false)
-  const [showCheckout, setShowCheckout] = useState(false)
-  const [showLogin, setShowLogin] = useState(false)
-  const [showJournal, setShowJournal] = useState(false)
   const answers = ["Never", "Rarely", "Sometimes", "Often", "Very often"]
   const questions = [
     "I lose track of what I am doing", "I put off tasks that require sustained effort", "I misplace items I use every day", "I underestimate how long tasks will take", "I feel restless when sitting for a while",
@@ -88,14 +86,11 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
   const isLastScreen = screen === Math.ceil(questions.length / 5) - 1
   const questionRefs = useRef<Record<string, HTMLElement | null>>({})
   const currentScreenComplete = visibleQuestions.every((question) => Boolean(selectedAnswers[question]))
-  if (showJournal) return <JournalScreen />
-  if (showLogin) return <LoginScreen onContinue={() => setShowJournal(true)} />
-  if (showCheckout) return <CheckoutScreen onBack={() => setShowCheckout(false)} onContinue={() => setShowLogin(true)} />
-  if (showReport) return <ReportScreen onCheckout={() => setShowCheckout(true)} />
-  if (analyzing) return <AnalyzingScreen onBack={onBack} onComplete={() => setShowReport(true)} />
+  if (analyzing) return <AnalyzingScreen onBack={onBack} onComplete={() => navigate("/adhd/results")} />
   const handleBack = () => {
     if (screen > 0) {
       setScreen((current) => current - 1)
+      navigate(`/adhd?step=${screen}`)
       window.scrollTo({ top: 0, behavior: "smooth" })
     } else {
       onBack()
@@ -115,6 +110,7 @@ function AssessmentScreen({ onBack }: { onBack: () => void }) {
       return
     }
     setScreen((current) => current + 1)
+    navigate(`/adhd?step=${screen + 2}`)
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
@@ -251,4 +247,19 @@ function EntriesScreen({ onWrite }: { onWrite: () => void }) {
   </main>
 }
 
-export default App
+function RoutedApp() {
+  const navigate = useNavigate()
+  return <Routes>
+    <Route path="/" element={<LandingScreen />} />
+    <Route path="/adhd" element={<AssessmentScreen onBack={() => navigate("/")} />} />
+    <Route path="/adhd/results" element={<ReportScreen onCheckout={() => navigate("/checkout")} />} />
+    <Route path="/checkout" element={<CheckoutScreen onBack={() => navigate("/adhd/results")} onContinue={() => navigate("/login")} />} />
+    <Route path="/login" element={<LoginScreen onContinue={() => navigate("/journal")} />} />
+    <Route path="/journal" element={<JournalScreen />} />
+    <Route path="*" element={<LandingScreen />} />
+  </Routes>
+}
+
+export default function App() {
+  return <BrowserRouter><RoutedApp /></BrowserRouter>
+}
