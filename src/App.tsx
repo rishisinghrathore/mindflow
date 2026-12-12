@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { BrowserRouter, Route, Routes, useNavigate, useSearchParams } from "react-router-dom"
 
 function LandingScreen() {
@@ -233,16 +234,36 @@ function JournalScreen() {
 }
 
 function EntriesScreen({ onWrite }: { onWrite: () => void }) {
+  const [selectedDate, setSelectedDate] = useState(() => new Date())
+  const [direction, setDirection] = useState(0)
+  const changeDate = (days: number) => {
+    setDirection(days > 0 ? 1 : -1)
+    setSelectedDate((current) => {
+      const next = new Date(current)
+      next.setDate(next.getDate() + days)
+      return next
+    })
+  }
+  const weekDates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(selectedDate)
+    date.setDate(selectedDate.getDate() + index - 3)
+    return date
+  })
+  const formatDay = (date: Date) => date.toLocaleDateString("en-US", { weekday: "short" })
+  const formatDate = (date: Date) => date.getDate().toString()
+  const entryText = "Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting the rest wait until tomorrow."
   return <main className="journal-page entries-page">
     <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
     <nav className="journal-tabs"><button className="journal-tab" onClick={onWrite}><img src="/journal/write-entries.svg" alt="" /><span>Write</span></button><button className="journal-tab active entries-active"><img src="/journal/entries-active.svg" alt="" /><span>Entries</span></button></nav>
     <h1>Your journal entries</h1>
     <p className="journal-date">Your notes, one day at a time.</p>
     <section className="saved-entry">
-      <div className="weekly-calendar">{[["Sat","31"],["Sun","1"],["Mon","2"],["Tue","3"],["Wed","4"],["Thu","5"],["Fri","6"]].map(([day,date], index) => <div className={index === 3 ? "calendar-day selected" : "calendar-day muted"} key={day}><small>{day}</small><strong>{date}</strong></div>)}</div>
+      <div className="weekly-calendar">{weekDates.map((date) => { const isSelected = date.toDateString() === selectedDate.toDateString(); return <div className={isSelected ? "calendar-day selected" : "calendar-day muted"} key={date.toISOString()}><small>{formatDay(date)}</small><strong>{formatDate(date)}</strong></div> })}</div>
       <div className="entry-divider" />
-      <p className="entry-copy">Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting the rest wait until tomorrow.</p>
-      <div className="entry-controls"><button className="previous-day"><img src="/journal/previous.svg" alt="Previous day" /></button><span>Today</span><button className="next-day"><img src="/journal/next.svg" alt="Next day" /></button></div>
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <motion.p className="entry-copy" key={selectedDate.toISOString()} custom={direction} initial={{ opacity: 0, x: direction > 0 ? 36 : -36 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: direction > 0 ? -36 : 36 }} transition={{ duration: 0.22, ease: "easeOut" }}>{entryText}</motion.p>
+      </AnimatePresence>
+      <div className="entry-controls"><button className="previous-day" onClick={() => changeDate(-1)} aria-label="Previous day"><img src="/journal/previous.svg" alt="" /></button><span>{selectedDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span><button className="next-day" onClick={() => changeDate(1)} aria-label="Next day"><img src="/journal/next.svg" alt="" /></button></div>
     </section>
     <footer className="journal-nav"><img src="/journal/home.svg" alt="Home" /><img src="/journal/journal.svg" alt="Journal" /><img src="/journal/insights.svg" alt="Insights" /><img src="/journal/audio.svg" alt="Audio" /><img src="/journal/breathing.svg" alt="Breathing" /><img src="/journal/library.svg" alt="Library" /></footer>
   </main>
