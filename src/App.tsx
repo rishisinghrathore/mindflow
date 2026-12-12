@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { BrowserRouter, Route, Routes, useNavigate, useSearchParams } from "react-router-dom"
+import { BrowserRouter, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 
 function LandingScreen() {
   const navigate = useNavigate()
@@ -219,24 +219,31 @@ function InfoCard({ icon, title, text: body }: { icon: string; title: string; te
 function LoginScreen({ onContinue }: { onContinue: () => void }) { return <main className="login-page"><img className="login-logo" src="/login-logo.svg" alt="" /><section className="login-card"><h1>Sign into your account</h1><input placeholder="Email address" /><button onClick={onContinue}>Continue</button><a href="#password">Sign in with password</a><div className="login-divider"><span />or continue with<span /></div><button className="login-google"><img src="/login-google.svg" alt="" />Sign in with Google</button></section></main> }
 
 function JournalScreen() {
-  const [showEntries, setShowEntries] = useState(false)
-  const [entry, setEntry] = useState("Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting it go.")
-  if (showEntries) return <EntriesScreen onWrite={() => setShowEntries(false)} />
+  const navigate = useNavigate()
+  const location = useLocation()
+  const activeTab = location.pathname.endsWith("/entries") ? "entries" : "write"
+  const isLibrary = location.pathname === "/library"
   return <main className="journal-page">
     <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
-    <nav className="journal-tabs"><button className="journal-tab active"><img src="/journal/write.svg" alt="" /><span>Write</span></button><button className="journal-tab" onClick={() => setShowEntries(true)}><img src="/journal/entries.svg" alt="" /><span>Entries</span></button></nav>
+    <nav className="journal-tabs"><motion.button className={`journal-tab ${activeTab === "write" ? "active" : ""}`} onClick={() => navigate("/journal")} whileTap={{ scale: 0.96 }}><img src="/journal/write.svg" alt="" /><span>Write</span></motion.button><motion.button className={`journal-tab ${activeTab === "entries" ? "active" : ""}`} onClick={() => navigate("/journal/entries")} whileTap={{ scale: 0.96 }}><img src="/journal/entries.svg" alt="" /><span>Entries</span></motion.button></nav>
+    <Outlet />
+    <footer className="journal-nav"><button onClick={() => navigate("/")}><img src="/journal/home.svg" alt="Home" /></button><button className={!isLibrary ? "nav-active" : ""} onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button><img src="/journal/insights.svg" alt="Insights" /></button><button><img src="/journal/audio.svg" alt="Audio" /></button><button><img src="/journal/breathing.svg" alt="Breathing" /></button><button className={isLibrary ? "nav-active" : ""} onClick={() => navigate("/library")}><img src="/journal/library.svg" alt="Library" /></button></footer>
+  </main>
+}
+
+function JournalWriteScreen() {
+  const [entry, setEntry] = useState("Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting it go.")
+  return <motion.div initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }}>
     <h1>What’s on your mind?</h1>
     <p className="journal-date">Today is Tuesday, 3 November 2026.</p>
     <section className="journal-editor"><textarea value={entry} onChange={(event) => setEntry(event.target.value)} aria-label="Journal entry" /><small>Your thoughts are private.</small></section>
     <button className="journal-save">Save entry</button>
-    <footer className="journal-nav"><img src="/journal/home.svg" alt="Home" /><img src="/journal/journal.svg" alt="Journal" /><img src="/journal/insights.svg" alt="Insights" /><img src="/journal/audio.svg" alt="Audio" /><img src="/journal/breathing.svg" alt="Breathing" /><img src="/journal/library.svg" alt="Library" /></footer>
-  </main>
+  </motion.div>
 }
 
-function EntriesScreen({ onWrite }: { onWrite: () => void }) {
+function EntriesScreen() {
   const [selectedDate, setSelectedDate] = useState(() => new Date())
   const [direction, setDirection] = useState(0)
-  const touchStartX = useRef<number | null>(null)
   const changeDate = (days: number) => {
     if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(20)
     setDirection(days > 0 ? 1 : -1)
@@ -254,12 +261,10 @@ function EntriesScreen({ onWrite }: { onWrite: () => void }) {
   const formatDay = (date: Date) => date.toLocaleDateString("en-US", { weekday: "short" })
   const formatDate = (date: Date) => date.getDate().toString()
   const entryText = "Today felt calmer once I stopped rushing. I took a short walk, and I am putting one worry on the page right now, letting the rest wait until tomorrow."
-  return <main className="journal-page entries-page">
-    <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
-    <nav className="journal-tabs"><button className="journal-tab" onClick={onWrite}><img src="/journal/write-entries.svg" alt="" /><span>Write</span></button><button className="journal-tab active entries-active"><img src="/journal/entries-active.svg" alt="" /><span>Entries</span></button></nav>
+  return <motion.div className="entries-page" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }}>
     <h1>Your journal entries</h1>
     <p className="journal-date">Your notes, one day at a time.</p>
-    <section className="saved-entry" onTouchStart={(event) => { touchStartX.current = event.changedTouches[0]?.clientX ?? null }} onTouchEnd={(event) => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX ?? null; touchStartX.current = null; if (start === null || end === null || Math.abs(end - start) < 40) return; changeDate(end < start ? 1 : -1) }}>
+    <section className="saved-entry">
       <div className="weekly-calendar">{weekDates.map((date) => { const isSelected = date.toDateString() === selectedDate.toDateString(); return <div className={isSelected ? "calendar-day selected" : "calendar-day muted"} key={date.toISOString()}><small>{formatDay(date)}</small><strong>{formatDate(date)}</strong></div> })}</div>
       <div className="entry-divider" />
       <AnimatePresence mode="wait" initial={false} custom={direction}>
@@ -267,7 +272,31 @@ function EntriesScreen({ onWrite }: { onWrite: () => void }) {
       </AnimatePresence>
       <div className="entry-controls"><button className="previous-day" onClick={() => changeDate(-1)} aria-label="Previous day"><img src="/journal/previous.svg" alt="" /></button><span>{selectedDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span><button className="next-day" onClick={() => changeDate(1)} aria-label="Next day"><img src="/journal/next.svg" alt="" /></button></div>
     </section>
-    <footer className="journal-nav"><img src="/journal/home.svg" alt="Home" /><img src="/journal/journal.svg" alt="Journal" /><img src="/journal/insights.svg" alt="Insights" /><img src="/journal/audio.svg" alt="Audio" /><img src="/journal/breathing.svg" alt="Breathing" /><img src="/journal/library.svg" alt="Library" /></footer>
+  </motion.div>
+}
+
+function LibraryScreen() {
+  const navigate = useNavigate()
+  const sections = [
+    { title: "Stress & Anxiety", description: "Find calm and build healthier ways to manage everyday stress.", tag: "Stress", featured: "Your Five-Minute Reset: Breath, Stretch, Notice, Repeat Daily", summary: "Take a moment to slow down and reset with a simple daily practice.", read: "8 min read", articles: [["Anxiety", "How to Stop Worrying", "11 min read"], ["Stress", "Signs You're More Stressed Than You Realize", "5 min read"], ["Anxiety", "Box Breathing Explained: A Simple Pattern for Calming Nerves", "5 min read"]] },
+    { title: "Sleep", description: "Build better sleep habits and wake up feeling more rested.", tag: "Sleep", featured: "Why You Wake Up at Night and How to Stay Asleep", summary: "What's actually happening in your brain and body during those middle-of-the-night wake-ups, and how to fall back asleep faster.", read: "5 min read", articles: [["Sleep", "How to Fall Asleep Faster Without Medication", "4 min read"], ["Sleep", "How to Create a Sleep-Friendly Environment at Home", "11 min read"], ["Sleep", "Morning Light and Movement: Resetting Your Sleep-Wake Rhythm", ""]] },
+    { title: "Relationships & Social", description: "Build stronger connections and navigate social situations with confidence.", tag: "Self-awareness", featured: "Emotional Intelligence and Why It Matters", summary: "How recognizing and managing your emotions shapes the way you connect with others, at home, at work, and everywhere in between.", read: "7 min read", articles: [["Relationships", "How to Resolve Conflict in a Healthy Way", "8 min read"], ["Relationships", "How to Deal With Passive-Aggressive People", "8 min read"], ["Relationships", "How Emotional Intelligence Improves Family Relationships", "10 min read"], ["Relationships", "How to Set Boundaries", ""]] },
+    { title: "ADHD & Executive Function", description: "Understand your mind and build routines that work for you.", tag: "ADHD", featured: "How to Deal With Adult ADHD", summary: "Explore practical ways to navigate daily challenges and support executive function.", read: "9 min read", articles: [["ADHD", "How ADHD Affects Relationships", "6 min read"], ["ADHD", "Adult ADHD: Symptoms and Challenges", "8 min read"], ["ADHD", "Building Routines That Stick", "5 min read"]] },
+    { title: "Focus & Productivity", description: "Find practical ways to manage distractions and make space for meaningful work.", tag: "Focus", featured: "Digital Overload: How Screens Are Affecting Your Focus", summary: "Explore your digital habits and discover ways to protect your attention.", read: "11 min read", articles: [["Focus", "How to Start When You Feel Stuck", "6 min read"], ["Focus", "Managing Distractions at Work", "8 min read"], ["Focus", "Breaking Tasks Into Smaller Steps", "5 min read"]] },
+    { title: "Emotional Wellbeing", description: "Understand your feelings and respond to them with greater awareness.", tag: "Emotions", featured: "Understanding Your Emotional Triggers", summary: "Learn to notice patterns in your emotions and respond with greater intention.", read: "7 min read", articles: [["Emotions", "How to Manage Overwhelming Emotions", "6 min read"], ["Emotions", "Practicing Self-Compassion", "8 min read"], ["Emotions", "Understanding Emotional Regulation", "5 min read"]] },
+    { title: "Mindfulness & Breathing", description: "Slow down and reconnect with the present moment.", tag: "Mindfulness", featured: "A Gentle Guide to Mindful Living", summary: "Discover small practices that help you bring awareness into everyday life.", read: "6 min read", articles: [["Mindfulness", "A Five-Minute Grounding Practice", "6 min read"], ["Mindfulness", "Breathing for Everyday Calm", "8 min read"], ["Mindfulness", "How to Start Meditating", "5 min read"]] },
+    { title: "Habits & Personal Growth", description: "Create sustainable habits and make progress at your own pace.", tag: "Habits", featured: "Small Habits, Meaningful Change", summary: "Explore how small, consistent actions can support your personal goals.", read: "8 min read", articles: [["Habits", "Building a Morning Routine", "6 min read"], ["Habits", "Letting Go of Perfectionism", "8 min read"], ["Habits", "How to Stay Consistent", "5 min read"]] },
+  ]
+  return <main className="library-page">
+    <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
+    <nav className="library-tabs"><button className="library-tab active"><img src="/library-tab-articles.svg" alt="" /><span>Articles</span></button><button className="library-tab"><img src="/library-tab-courses.svg" alt="" /><span>Courses</span></button><button className="library-tab"><img src="/library-tab-pdfs.svg" alt="" /><span>PDFs</span></button></nav>
+    <div className="library-sections">{sections.map((section) => <section className="library-section" key={section.title}>
+      <h1>{section.title}</h1><p className="library-description">{section.description}</p>
+      <article className="featured-article"><div className="library-placeholder" /><p className="library-tag">{section.tag}</p><h2>{section.featured}</h2><p className="featured-summary">{section.summary}</p><small>{section.read}</small></article>
+      {section.articles.map(([tag, title, read]) => <article className="library-article" key={title}><div className="article-thumbnail" /><div><p className="library-tag">{tag}</p><h3>{title}</h3>{read && <small>{read}</small>}</div></article>)}
+      <button className="load-more"><span>Load more</span></button>
+    </section>)}</div>
+    <footer className="journal-nav"><button onClick={() => navigate("/")}><img src="/journal/home.svg" alt="Home" /></button><button onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button><img src="/journal/insights.svg" alt="Insights" /></button><button><img src="/journal/audio.svg" alt="Audio" /></button><button><img src="/journal/breathing.svg" alt="Breathing" /></button><button className="nav-active"><img src="/journal/library.svg" alt="Library" /></button></footer>
   </main>
 }
 
@@ -279,7 +308,11 @@ function RoutedApp() {
     <Route path="/adhd/results" element={<ReportScreen onCheckout={() => navigate("/checkout")} />} />
     <Route path="/checkout" element={<CheckoutScreen onBack={() => navigate("/adhd/results")} onContinue={() => navigate("/login")} />} />
     <Route path="/login" element={<LoginScreen onContinue={() => navigate("/journal")} />} />
-    <Route path="/journal" element={<JournalScreen />} />
+    <Route path="/journal" element={<JournalScreen />}>
+      <Route index element={<JournalWriteScreen />} />
+      <Route path="entries" element={<EntriesScreen />} />
+    </Route>
+    <Route path="/library" element={<LibraryScreen />} />
     <Route path="*" element={<LandingScreen />} />
   </Routes>
 }
