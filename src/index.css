@@ -414,6 +414,7 @@
 .home-task-card{border:0;box-shadow:none}
 .home-task-check{width:36px;height:36px}
 .home-task-check.complete{background:#126415;border-color:#126415;border-style:solid;color:#fff;display:grid;place-items:center;font-size:18px}
+.home-task-copy strong.complete{text-decoration:line-through;color:#96938f}
 .task-page{min-height:100svh;padding:20px 20px 100px;box-sizing:border-box;background:#f7f7f4;color:#48443f;width:min(100%,393px);margin:auto}.task-page-header{display:flex;align-items:center;gap:14px}.task-page-header>img{width:48px;height:48px}.task-page-header p{margin:0 0 5px;color:#106008;font-size:11px;font-weight:700;letter-spacing:.04em}.task-page-header h1{margin:0;font-size:25px;font-weight:500}.task-page-intro{margin:14px 0 18px;color:#96938f;font-size:13px;line-height:1.4}.task-list{display:flex;flex-direction:column;gap:8px}.task-list .home-task-card{margin:0}
 .task-page-header{flex-direction:column;align-items:flex-start;gap:12px}.task-page-header>div{width:100%}
 .add-task-button{margin-top:8px}

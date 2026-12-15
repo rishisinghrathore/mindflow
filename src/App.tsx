@@ -280,9 +280,30 @@ function EntriesScreen() {
 
 function BreathingTasksScreen() {
   const [completedTasks, setCompletedTasks] = useState<number[]>([])
-  const tasks = Array.from({ length: 20 }, (_, index) => ({ id: index + 1, title: `Breathing practice ${index + 1}`, description: index % 2 === 0 ? "Take five slow, steady breaths" : "Pause and notice how you feel" }))
+  const tasks = [
+    ["Morning reset", "Take five slow breaths before starting your day"],
+    ["Box breathing", "Inhale, hold, exhale, and hold for four counts each"],
+    ["Calm your body", "Slow your breathing when you notice tension"],
+    ["Focus pause", "Take three mindful breaths before beginning a task"],
+    ["Grounding breaths", "Notice your breath and three things around you"],
+    ["Stress release", "Breathe out slowly and let your shoulders relax"],
+    ["One-minute reset", "Follow your breath for sixty quiet seconds"],
+    ["Steady rhythm", "Keep an even, comfortable breathing pace"],
+    ["Midday pause", "Step away and complete five gentle breaths"],
+    ["Long exhale", "Make each exhale a little longer than your inhale"],
+    ["Body scan", "Breathe slowly while noticing how your body feels"],
+    ["Before a meeting", "Take a few breaths to arrive and feel present"],
+    ["Release the rush", "Slow down your breathing before your next activity"],
+    ["Evening calm", "Use gentle breaths to transition into a quieter evening"],
+    ["4-7-8 practice", "Try four counts in, seven holding, and eight out"],
+    ["Mindful listening", "Breathe softly while listening to the sounds around you"],
+    ["Sleep preparation", "Take slow breaths as you settle into bed"],
+    ["Compassionate breath", "Breathe in kindness and breathe out self-judgment"],
+    ["Return to center", "Use your breath to reconnect with the present moment"],
+    ["Daily close", "Finish the day with five relaxed, grateful breaths"],
+  ].map(([title, description], index) => ({ id: index + 1, title, description }))
   const toggleTask = (id: number) => setCompletedTasks((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id])
-  return <main className="task-page"><header className="task-page-header"><img src="/login-logo.svg" alt="Mindflow" /><div><p>BREATHING</p><h1>Your breathing tasks</h1></div></header><p className="task-page-intro">Small breathing practices to help you slow down and reset.</p><section className="task-list">{tasks.map((task) => <article className="home-task-card" key={task.id}><div className="home-task-date"><strong>{task.id}</strong><small>Dec</small></div><div className="home-task-copy"><strong>{task.title}</strong><span>{task.description}</span></div><button className={`home-task-check ${completedTasks.includes(task.id) ? "complete" : ""}`} onClick={() => toggleTask(task.id)} aria-label={`Mark ${task.title} complete`}>{completedTasks.includes(task.id) ? "✓" : ""}</button></article>)}</section></main>
+  return <main className="task-page"><header className="task-page-header"><img src="/login-logo.svg" alt="Mindflow" /><div><p>BREATHING</p><h1>Your breathing tasks</h1></div></header><p className="task-page-intro">Small breathing practices to help you slow down and reset.</p><section className="task-list">{tasks.map((task) => <article className="home-task-card" key={task.id}><div className="home-task-date"><strong>{task.id}</strong><small>Dec</small></div><div className="home-task-copy"><strong className={completedTasks.includes(task.id) ? "complete" : ""}>{task.title}</strong><span>{task.description}</span></div><button className={`home-task-check ${completedTasks.includes(task.id) ? "complete" : ""}`} onClick={() => toggleTask(task.id)} aria-label={`Mark ${task.title} complete`}>{completedTasks.includes(task.id) ? "✓" : ""}</button></article>)}</section></main>
 }
 
 function EmptyNavScreen({ title }: { title: string }) {
