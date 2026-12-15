@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { BrowserRouter, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom"
+import { UserNavigation } from "@/components/user-navigation"
+import { ChangePasswordPage, PasskeyPage } from "@/components/account-pages"
+import { authClient } from "@/lib/auth-client"
 
 function LandingScreen() {
   const navigate = useNavigate()
@@ -216,7 +219,7 @@ function CheckoutScreen({ onBack, onContinue }: { onBack: () => void; onContinue
 
 function InfoCard({ icon, title, text: body }: { icon: string; title: string; text: string }) { const resolvedIcon = title.startsWith("An assessment fee") ? "/checkout/exclamation.svg" : icon; return <section className="checkout-info">{title === "Money back guarantee" ? <span className="outline-check-icon" aria-label="Completed" /> : <img src={resolvedIcon} alt="" />}<h2>{title}</h2><p>{body}</p></section> }
 
-function LoginScreen({ onContinue }: { onContinue: () => void }) { return <main className="login-page"><img className="login-logo" src="/login-logo.svg" alt="" /><section className="login-card"><h1>Sign into your account</h1><input placeholder="Email address" /><button onClick={onContinue}>Continue</button><a href="#password">Sign in with password</a><div className="login-divider"><span />or continue with<span /></div><button className="login-google"><img src="/login-google.svg" alt="" />Sign in with Google</button></section></main> }
+function LoginScreen({ onContinue }: { onContinue: () => void }) { const signInWithGoogle = async () => { await authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/journal` }) }; return <main className="login-page"><img className="login-logo" src="/login-logo.svg" alt="" /><section className="login-card"><h1>Sign into your account</h1><input placeholder="Email address" /><button onClick={onContinue}>Continue</button><a href="#password">Sign in with password</a><div className="login-divider"><span />or continue with<span /></div><button className="login-google" onClick={signInWithGoogle}><img src="/login-google.svg" alt="" />Sign in with Google</button></section></main> }
 
 function JournalScreen() {
   const navigate = useNavigate()
@@ -224,7 +227,7 @@ function JournalScreen() {
   const activeTab = location.pathname.endsWith("/entries") ? "entries" : "write"
   const isLibrary = location.pathname === "/library"
   return <main className="journal-page">
-    <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
+    <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /><UserNavigation onNavigate={navigate} /></header>
     <nav className="journal-tabs"><motion.button className={`journal-tab ${activeTab === "write" ? "active" : ""}`} onClick={() => navigate("/journal")} whileTap={{ scale: 0.96 }}><img src="/journal/write.svg" alt="" /><span>Write</span></motion.button><motion.button className={`journal-tab ${activeTab === "entries" ? "active" : ""}`} onClick={() => navigate("/journal/entries")} whileTap={{ scale: 0.96 }}><img src="/journal/entries.svg" alt="" /><span>Entries</span></motion.button></nav>
     <Outlet />
     <footer className="journal-nav"><button onClick={() => navigate("/home")}><img src="/journal/home.svg" alt="Home" /></button><button className={!isLibrary ? "nav-active" : ""} onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button><img src="/journal/insights.svg" alt="Insights" /></button><button><img src="/journal/audio.svg" alt="Audio" /></button><button><img src="/journal/breathing.svg" alt="Breathing" /></button><button className={isLibrary ? "nav-active" : ""} onClick={() => navigate("/library")}><img src="/journal/library.svg" alt="Library" /></button></footer>
@@ -294,6 +297,11 @@ function PostLoginShell() {
   return <main className="post-login-shell"><Outlet /><footer className="journal-nav shell-nav"><button className={active === "home" ? "nav-active" : ""} onClick={() => navigate("/home")}><img src="/journal/home.svg" alt="Home" /></button><button className={active === "journal" ? "nav-active" : ""} onClick={() => navigate("/journal")}><img src="/journal/journal.svg" alt="Journal" /></button><button className={active === "insights" ? "nav-active" : ""} onClick={() => navigate("/insights")}><img src="/journal/insights.svg" alt="Insights" /></button><button className={active === "audio" ? "nav-active" : ""} onClick={() => navigate("/audio")}><img src="/journal/audio.svg" alt="Audio" /></button><button className={active === "breathing" ? "nav-active" : ""} onClick={() => navigate("/breathing")}><img src="/journal/breathing.svg" alt="Breathing" /></button><button className={active === "library" ? "nav-active" : ""} onClick={() => navigate("/library")}><img src="/journal/library.svg" alt="Library" /></button></footer></main>
 }
 
+function HomeScreenWithNavigation() {
+  const navigate = useNavigate()
+  return <div className="home-page-wrapper"><UserNavigation onNavigate={navigate} /><HomeScreen /></div>
+}
+
 function LibraryScreen() {
   const navigate = useNavigate()
   const [activeLibraryTab, setActiveLibraryTab] = useState<"articles" | "courses" | "pdfs">("articles")
@@ -325,9 +333,11 @@ function RoutedApp() {
   return <Routes>
     <Route path="/" element={<LandingScreen />} />
     <Route element={<PostLoginShell />}>
-      <Route path="home" element={<HomeScreen />} />
+      <Route path="home" element={<HomeScreenWithNavigation />} />
       <Route path="journal" element={<JournalScreen />}><Route index element={<JournalWriteScreen />} /><Route path="entries" element={<EntriesScreen />} /></Route>
       <Route path="library" element={<LibraryScreen />} />
+      <Route path="account/password" element={<ChangePasswordPage />} />
+      <Route path="account/passkey" element={<PasskeyPage />} />
       <Route path="insights" element={<EmptyNavScreen title="Insights" />} />
       <Route path="audio" element={<EmptyNavScreen title="Audio" />} />
       <Route path="breathing" element={<EmptyNavScreen title="Breathing" />} />
