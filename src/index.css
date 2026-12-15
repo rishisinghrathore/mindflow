@@ -358,9 +358,9 @@
 
 /* Account drawer motion */
 .user-nav-backdrop{transition:opacity 500ms ease}
-.user-nav-backdrop[data-ending-style]{opacity:0}
+.user-nav-backdrop[data-starting-style],.user-nav-backdrop[data-ending-style]{opacity:0}
 .user-nav-sheet{transition:transform 500ms ease}
-.user-nav-sheet[data-ending-style]{transform:translateY(100%)}
+.user-nav-sheet[data-starting-style],.user-nav-sheet[data-ending-style]{transform:translateY(100%)}
 .library-page{min-height:100svh;background:#f7f7f4;color:#48443f;width:min(100%,393px);margin:auto;box-sizing:border-box;padding-bottom:82px;overflow:hidden}
 .library-page .journal-header{height:80px}
 .library-tabs{height:48px;margin:8px 16px 15px;padding:4px;background:#efefea;border-radius:24px;display:flex;gap:4px;box-sizing:border-box}
