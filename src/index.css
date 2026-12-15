@@ -423,5 +423,5 @@
 .home-task-card{margin-top:8px}
 .home-journal-entry{margin-top:8px}
 .home-task-date{width:44px;height:62px;flex:none;border-radius:12px;background:#edf7e2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.home-task-date strong{font-size:15px;font-weight:500}.home-task-date small{color:#96938f;font-size:10px}
-.home-task-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.home-task-copy strong{color:#4d4944;font-size:14px;font-weight:400}.home-task-copy span{color:#96938f;font-size:11px}.home-task-check{width:44px;height:44px;flex:none;border:1.5px dashed #ff7567;border-radius:50%;background:#fff;cursor:pointer}
+.home-task-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.home-task-copy strong{color:#4d4944;font-size:14px;font-weight:400}.home-task-copy span{color:#96938f;font-size:11px}.home-task-check{width:41px;height:41px;flex:none;border:1.5px dashed #ff7567;border-radius:50%;background:#fff;cursor:pointer}
 .home-mood-card::after{content:none!important;display:none!important}
