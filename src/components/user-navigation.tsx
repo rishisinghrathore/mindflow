@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Drawer } from "@base-ui/react/drawer"
 import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Input } from "@/components/ui/input"
 
 type UserNavigationProps = { onNavigate?: (path: string) => void }
 
@@ -15,7 +14,6 @@ const menuItems = [
 
 export function UserNavigation({ onNavigate }: UserNavigationProps) {
   const [open, setOpen] = useState(false)
-  const [passwordOpen, setPasswordOpen] = useState(false)
   const navigate = (path: string) => {
     setOpen(false)
     onNavigate?.(path)
@@ -41,30 +39,13 @@ export function UserNavigation({ onNavigate }: UserNavigationProps) {
             </div>
             <nav className="user-nav-links" aria-label="Account navigation">
               {menuItems.map(([path, label, description]) => (
-                <button key={path} type="button" className="user-nav-item" onClick={() => path === "/account/password" ? navigate(path) : undefined}>
+                <button key={path} type="button" className="user-nav-item" onClick={() => undefined}>
                   <span className="user-nav-item-copy"><strong>{label}</strong><small>{description}</small></span>
                   <svg className="user-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
                 </button>
               ))}
             </nav>
             <button type="button" className="user-nav-close user-nav-logout-action" onClick={() => navigate("/logout")}>Log out</button>
-            <Drawer.Root open={passwordOpen} onOpenChange={setPasswordOpen}>
-              <Drawer.Portal>
-                <Drawer.Backdrop className="user-nav-backdrop" />
-                <Drawer.Viewport className="user-nav-viewport">
-                  <Drawer.Popup className="user-nav-sheet password-sheet">
-                    <div className="user-nav-handle" />
-                    <div className="user-nav-heading"><div><Drawer.Title className="user-nav-title">Change password</Drawer.Title><Drawer.Description className="user-nav-description">Create a new password for your account.</Drawer.Description></div><Drawer.Close className="user-nav-heading-close" aria-label="Close change password">×</Drawer.Close></div>
-                    <form className="password-form" onSubmit={(event) => { event.preventDefault(); setPasswordOpen(false) }}>
-                      <Input type="password" placeholder="Current password" aria-label="Current password" required />
-                      <Input type="password" placeholder="New password" aria-label="New password" required />
-                      <Input type="password" placeholder="Confirm new password" aria-label="Confirm new password" required />
-                      <button type="submit" className="user-nav-close">Save changes</button>
-                    </form>
-                  </Drawer.Popup>
-                </Drawer.Viewport>
-              </Drawer.Portal>
-            </Drawer.Root>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

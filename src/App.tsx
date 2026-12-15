@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { BrowserRouter, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { UserNavigation } from "@/components/user-navigation"
-import { ChangePasswordPage } from "@/components/account-pages"
 import { authClient } from "@/lib/auth-client"
 
 function LandingScreen() {
@@ -360,7 +359,6 @@ function RoutedApp() {
       <Route path="home" element={<HomeScreenWithNavigation />} />
       <Route path="journal" element={<JournalScreen />}><Route index element={<JournalWriteScreen />} /><Route path="entries" element={<EntriesScreen />} /></Route>
       <Route path="library" element={<LibraryScreen />} />
-      <Route path="account/password" element={<ChangePasswordPage />} />
       <Route path="insights" element={<EmptyNavScreen title="Insights" />} />
       <Route path="audio" element={<EmptyNavScreen title="Audio" />} />
       <Route path="breathing" element={<BreathingTasksScreen />} />
