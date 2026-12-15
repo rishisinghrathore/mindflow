@@ -8,6 +8,7 @@ type UserNavigationProps = { onNavigate?: (path: string) => void }
 const menuItems = [
   ["/account", "Account details", "Manage your profile and preferences"],
   ["/account/password", "Change password", "Update your account password"],
+  ["/account/passkey", "Add passkey", "Sign in faster and more securely"],
   ["/subscription", "Subscription & billing", "Manage your plan and payments"],
   ["/help", "Help center", "Find answers and contact support"],
 ] as const
