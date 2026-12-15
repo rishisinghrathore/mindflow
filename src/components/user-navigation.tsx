@@ -8,7 +8,6 @@ type UserNavigationProps = { onNavigate?: (path: string) => void }
 const menuItems = [
   ["/account", "Account details", "Manage your profile and preferences"],
   ["/account/password", "Change password", "Update your account password"],
-  ["/account/passkey", "Add passkey", "Sign in faster and more securely"],
   ["/subscription", "Subscription & billing", "Manage your plan and payments"],
   ["/help", "Help center", "Find answers and contact support"],
 ] as const
@@ -16,7 +15,6 @@ const menuItems = [
 export function UserNavigation({ onNavigate }: UserNavigationProps) {
   const [open, setOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
-  const [passkeyOpen, setPasskeyOpen] = useState(false)
   const navigate = (path: string) => {
     setOpen(false)
     onNavigate?.(path)
@@ -42,7 +40,7 @@ export function UserNavigation({ onNavigate }: UserNavigationProps) {
             </div>
             <nav className="user-nav-links" aria-label="Account navigation">
               {menuItems.map(([path, label, description]) => (
-                <button key={path} type="button" className="user-nav-item" onClick={() => path === "/account/password" || path === "/account/passkey" ? navigate(path) : undefined}>
+                <button key={path} type="button" className="user-nav-item" onClick={() => path === "/account/password" ? navigate(path) : undefined}>
                   <span className="user-nav-item-copy"><strong>{label}</strong><small>{description}</small></span>
                   <svg className="user-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
                 </button>
@@ -62,19 +60,6 @@ export function UserNavigation({ onNavigate }: UserNavigationProps) {
                       <Input type="password" placeholder="Confirm new password" aria-label="Confirm new password" required />
                       <button type="submit" className="user-nav-close">Save changes</button>
                     </form>
-                  </Drawer.Popup>
-                </Drawer.Viewport>
-              </Drawer.Portal>
-            </Drawer.Root>
-            <Drawer.Root open={passkeyOpen} onOpenChange={setPasskeyOpen}>
-              <Drawer.Portal>
-                <Drawer.Backdrop className="user-nav-backdrop" />
-                <Drawer.Viewport className="user-nav-viewport">
-                  <Drawer.Popup className="user-nav-sheet password-sheet">
-                    <div className="user-nav-handle" />
-                    <Drawer.Title className="passkey-title">Sign in faster with passkeys</Drawer.Title>
-                    <Drawer.Description className="passkey-description">Start using passkeys to make getting into your Trailblazer account fast and easy!</Drawer.Description>
-                    <div className="passkey-actions"><Drawer.Close className="passkey-later">Maybe later</Drawer.Close><button type="button" className="passkey-create" onClick={() => setPasskeyOpen(false)}>Let's go <span aria-hidden="true">→</span></button></div>
                   </Drawer.Popup>
                 </Drawer.Viewport>
               </Drawer.Portal>
