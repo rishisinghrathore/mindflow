@@ -226,7 +226,16 @@ function JournalScreen() {
   const activeTab = location.pathname.endsWith("/entries") ? "entries" : "write"
   return <main className="journal-page">
     <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /><UserNavigation onNavigate={navigate} /></header>
-    <nav className="journal-tabs"><motion.button className={`journal-tab ${activeTab === "write" ? "active" : ""}`} onClick={() => navigate("/journal")} whileTap={{ scale: 0.96 }}><img src="/journal/write.svg" alt="" /><span>Write</span></motion.button><motion.button className={`journal-tab ${activeTab === "entries" ? "active" : ""}`} onClick={() => navigate("/journal/entries")} whileTap={{ scale: 0.96 }}><img src="/journal/entries.svg" alt="" /><span>Entries</span></motion.button></nav>
+    <nav className="journal-tabs" aria-label="Journal sections">
+      <motion.button className={`journal-tab ${activeTab === "write" ? "active" : ""}`} onClick={() => navigate("/journal")} whileTap={{ scale: 0.96 }}>
+        {activeTab === "write" && <motion.span className="journal-tab-pill" layoutId="journal-tab-pill" transition={{ type: "spring", stiffness: 460, damping: 34 }} aria-hidden="true" />}
+        <img src="/journal/write.svg" alt="" /><span>Write</span>
+      </motion.button>
+      <motion.button className={`journal-tab ${activeTab === "entries" ? "active" : ""}`} onClick={() => navigate("/journal/entries")} whileTap={{ scale: 0.96 }}>
+        {activeTab === "entries" && <motion.span className="journal-tab-pill" layoutId="journal-tab-pill" transition={{ type: "spring", stiffness: 460, damping: 34 }} aria-hidden="true" />}
+        <img src="/journal/entries.svg" alt="" /><span>Entries</span>
+      </motion.button>
+    </nav>
     <Outlet />
   </main>
 }
@@ -341,7 +350,16 @@ function LibraryScreen() {
   ]
   return <main className="library-page">
     <header className="journal-header"><img src="/login-logo.svg" alt="Mindflow" /></header>
-    <nav className="library-tabs"><button className={`library-tab ${activeLibraryTab === "articles" ? "active" : ""}`} onClick={() => setActiveLibraryTab("articles")}><img src="/library-tab-articles.svg" alt="" /><span>Articles</span></button><button className={`library-tab ${activeLibraryTab === "courses" ? "active" : ""}`} onClick={() => setActiveLibraryTab("courses")}><img src="/library-tab-courses.svg" alt="" /><span>Courses</span></button><button className={`library-tab ${activeLibraryTab === "pdfs" ? "active" : ""}`} onClick={() => setActiveLibraryTab("pdfs")}><img src="/library-tab-pdfs.svg" alt="" /><span>PDFs</span></button></nav>
+    <nav className="library-tabs" aria-label="Reading sections">
+      {(["articles", "courses", "pdfs"] as const).map((tab) => {
+        const labels = { articles: "Articles", courses: "Courses", pdfs: "PDFs" }
+        const icons = { articles: "/library-tab-articles.svg", courses: "/library-tab-courses.svg", pdfs: "/library-tab-pdfs.svg" }
+        return <motion.button className={`library-tab ${activeLibraryTab === tab ? "active" : ""}`} key={tab} onClick={() => setActiveLibraryTab(tab)} whileTap={{ scale: 0.96 }}>
+          {activeLibraryTab === tab && <motion.span className="library-tab-pill" layoutId="library-tab-pill" transition={{ type: "spring", stiffness: 460, damping: 34 }} aria-hidden="true" />}
+          <img src={icons[tab]} alt="" /><span>{labels[tab]}</span>
+        </motion.button>
+      })}
+    </nav>
     <div className="library-sections">{activeLibraryTab === "articles" ? sections.map((section) => <section className="library-section" key={section.title}>
       <h1>{section.title}</h1><p className="library-description">{section.description}</p>
       <article className="featured-article"><div className="library-placeholder" /><p className="library-tag">{section.tag}</p><h2>{section.featured}</h2><p className="featured-summary">{section.summary}</p><small>{section.read}</small></article>

@@ -406,6 +406,14 @@
 .user-nav-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.user-nav-heading-close{display:grid;place-items:center;flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#eaeaea;color:var(--foreground);font-size:25px;font-weight:300;line-height:1;cursor:pointer}.user-nav-heading .user-nav-description{margin-bottom:18px}.user-nav-logout-action{background:var(--destructive);color:var(--background);border:0}
 .passkey-create{background:var(--success);color:var(--success-foreground)}
 .home-mood-card::after{content:none!important}
+.journal-tab{position:relative;isolation:isolate;cursor:pointer;transition:color 180ms ease}
+.journal-tab img,.journal-tab span:not(.journal-tab-pill){position:relative;z-index:1}
+.journal-tab.active{background:transparent!important;color:#48443f!important}
+.journal-tab-pill{position:absolute;inset:0;z-index:0;border-radius:20px;background:#fff;box-shadow:0 1px 3px rgba(72,68,63,.08)}
+.library-tab{position:relative;isolation:isolate;transition:color 180ms ease}
+.library-tab img,.library-tab span:not(.library-tab-pill){position:relative;z-index:1}
+.library-tab.active{background:transparent!important;color:#48443f!important}
+.library-tab-pill{position:absolute;inset:0;z-index:0;border-radius:20px;background:#fff;box-shadow:0 1px 3px rgba(72,68,63,.08)}
 .home-journal-entry::after{content:"Tasks\A\A12     Plan tomorrow's priorities                         ○\A        Add a short description\A\A13     Take a mindful break                              ✓\A        5 minutes of breathing";white-space:pre;position:absolute;top:576px;left:0;right:0;min-height:190px;padding:18px 18px 18px 24px;box-sizing:border-box;border-radius:22px;background:#fff;color:#48443f;font-size:15px;line-height:1.45;box-shadow:0 1px 2px rgba(72,68,63,.03);background-image:linear-gradient(#edf7e2,#edf7e2),linear-gradient(#edf7e2,#edf7e2),radial-gradient(circle at calc(100% - 42px) 65px,#fff 0 18px,transparent 19px),radial-gradient(circle at calc(100% - 42px) 65px,transparent 0 19px,#ff7567 20px 21px,transparent 22px),radial-gradient(circle at calc(100% - 42px) 133px,#4f9f58 0 20px,transparent 21px);background-repeat:no-repeat;background-size:44px 62px,44px 62px,auto,auto,auto;background-position:18px 48px,18px 116px,center,center,center;border:1px solid #e5e5e1}
 .home-page{height:100%}
 .home-page-wrapper{height:100%;min-height:100svh}
